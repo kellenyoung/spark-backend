@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Teach on Spark</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #eaeaea;
+      background: radial-gradient(
+        circle at 50% 20%,
+        rgba(29, 185, 145, 0.15),
+        transparent 200%
+      ), #050505;
+    }
+    .hero {
+  position: relative;
+  padding: 120px 20px 100px;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+  transform: translateX(-22px);
+}
+    /* 🔥 natural glow */
+    .glow {
+      position: absolute;
+      inset: -50px;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(600px 400px at 20% 10%, rgba(63,208,182,0.35), transparent 60%),
+        radial-gradient(500px 300px at 80% 20%, rgba(63,208,182,0.25), transparent 65%),
+        radial-gradient(700px 500px at 50% 80%, rgba(63,208,182,0.18), transparent 70%);
+      filter: blur(120px);
+      opacity: 0.9;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 64px;
+      line-height: 1.05;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+
+
+    p {
+      font-size: 20px;
+      color: rgba(255,255,255,0.7);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    .cta {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      transform: translateX(-01px);
+    }
+
+    .primary-btn {
+      background: #3fd0b6;
+      color: #000;
+      border: none;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 16px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* 💡 benefits section */
+    .features {
+      margin-top: 80px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 40px auto;
+    }
+
+    .feature {
+      background: rgba(255,255,255,0.04);
+      padding: 10px;
+      border-radius: 16px;
+      text-align: left;
+    }
+
+    .feature h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+   .nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;              /* 🔥 important */
+  padding: 20px 32px;    /* gives breathing room */
+
+  display: flex;
+  justify-content: flex-start;
+
+  font-weight: 600;
+  font-size: 18px;
+  cursor: pointer;
+}
+    .feature p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 40px;
+      }
+
+      p {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<!-- NAV -->
+  <div class="nav">
+    <div class="logo">⚡ Spark</div>
+<div class="hero">
+
+  <div class="glow"></div>
+
+  <div class="content">
+    <h1>
+      Share your Spark.<br>
+      Build your community.
+    </h1>
+
+    <p>
+      Host live classes in wellness, movement, and personal growth.
+      Connect with people who want to learn and grow with you.
+    </p>
+
+    <div class="cta">
+      <button class="primary-btn" onclick="window.location.href='create.html'">
+        Start Teaching
+      </button>
+
+      <button class="secondary-btn" onclick="window.location.href='index.html'">
+        Back to Home
+      </button>
+    </div>
+
+    <!-- 💡 BENEFITS -->
+    <div class="features">
+
+      <div class="feature">
+        <h3>🌍 Reach your audience</h3>
+        <p>Host live sessions and connect with people anywhere.</p>
+      </div>
+
+      <div class="feature">
+        <h3>🎥 Go live instantly</h3>
+        <p>No setup required. Start teaching in seconds.</p>
+      </div>
+
+      <div class="feature">
+        <h3>💬 Real connection</h3>
+        <p>Interact live with your students in real time.</p>
+      </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

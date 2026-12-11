@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+  <title>Join Class</title>
+</head>
+
+<body style="background:#050505; color:white; text-align:center; font-family:sans-serif;">
+
+<h1>
+  ⚡ <span>Live Class</span>
+</h1>
+<div style="position:relative; display:inline-block;">
+
+  <div style="
+    position:absolute;
+    inset:-10px;
+    background:radial-gradient(circle, rgba(63,208,182,0.25) 0%, transparent 70%);
+    filter:blur(0.01px);
+    z-index:0;
+  "></div>
+
+  <p id="className" style="
+    position:relative;
+    z-index:1;
+    font-size:26px;
+    font-weight:600;
+    letter-spacing:-0.4px;
+    color:white;
+    margin:0;
+  ">
+  </p>
+<p id="taughtBy" style="
+  font-size:13px;
+  color:rgba(255,255,255,0.55);
+  margin-top:6px;
+">
+</p>
+
+</div>
+
+<div id="video-container" style="
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:24px;
+  margin-top:40px;
+"></div>
+
+<script src="./livekit-client.js"></script>
+
+<script>
+let room;
+
+const container = document.getElementById("video-container");
+const classNameEl = document.getElementById("className");
+
+// 👉 get room from URL
+const params = new URLSearchParams(window.location.search);
+const roomName = params.get("room");
+
+// 🔥 show class name (simple version)
+const classes = JSON.parse(localStorage.getItem("liveClasses")) || [];
+
+const currentClass = classes.find(c => c.room === roomName);
+
+classNameEl.innerText = currentClass?.title || "Live Class";
+const taughtByEl = document.getElementById("taughtBy");
+
+taughtByEl.innerText = currentClass?.teacherName
+  ? "Taught by " + currentClass.teacherName
+  : "";
+
+async function joinRoom() {
+  try {
+    const res = await fetch(
+      `https://spark-backend-2-zl78.onrender.com/token?room=${roomName}&name=user-${Date.now()}`
+    );
+    const data = await res.json();
+
+    const roomInstance = new LivekitClient.Room();
+    await roomInstance.connect(data.url, data.token);
+    room = roomInstance;
+
+    console.log("✅ Joined room");
+
+    // 🎥 YOUR CAMERA
+    const tracks = await LivekitClient.createLocalTracks({
+      audio: true,
+      video: true
+    });
+
+    tracks.forEach(track => {
+      room.localParticipant.publishTrack(track);
+
+      const el = track.attach();
+      styleVideo(el);
+      container.appendChild(el);
+    });
+
+    // 🎥 RECEIVE OTHERS
+    room.on("trackSubscribed", (track, publication, participant) => {
+      const el = track.attach();
+      styleVideo(el);
+      container.appendChild(el);
+
+      console.log("📺 Track from:", participant.identity);
+    });
+
+  } catch (err) {
+    console.error("JOIN ERROR:", err);
+  }
+}
+
+function styleVideo(el) {
+  el.style.width = "900px";   // 🔥 bigger video
+  el.style.maxWidth = "100%";
+  el.style.borderRadius = "14px";
+  el.style.background = "black";
+}
+
+joinRoom();
+</script>
+
+</body>
+</html>

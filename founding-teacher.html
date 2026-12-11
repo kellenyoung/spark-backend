@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Share Your Spark</title>
+
+  <style>
+/* 🔥 natural glow */
+    .glow {
+      position: absolute;
+      inset: -50px;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(600px 400px at 20% 10%, rgba(63,208,182,0.35), transparent 60%),
+        radial-gradient(500px 300px at 80% 20%, rgba(63,208,182,0.25), transparent 65%),
+        radial-gradient(700px 500px at 50% 80%, rgba(63,208,182,0.18), transparent 70%);
+      filter: blur(120px);
+      opacity: 0.9;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: #eaeaea;
+
+  /* 👇 paste EXACT same line from homepage */
+  background: radial-gradient(
+    circle at 50% 20%,
+    rgba(29,185,145,0.15),
+    transparent 60%
+  ), #050505;
+}
+
+    /* NAV */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 40px;
+    }
+
+    .logo {
+      text-decoration: none;
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 13px 26px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .btn-primary {
+      background: #3fd0b6;
+      color: #000;
+      box-shadow: 0 0 24px rgba(63,208,182,0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 36px rgba(63,208,182,0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 70px 20px 40px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .hero h1 {
+      font-size: 72px;
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      margin-bottom: 24px;
+    }
+
+    .hero p {
+      color: rgba(255,255,255,0.6);
+      font-size: 20px;
+      max-width: 560px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      align-items: center;
+    }
+
+    /* CARDS */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 0px 40px 80px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 28px 24px;
+      border-radius: 20px;
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .card p {
+      color: rgba(255,255,255,0.5);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* SECTION */
+    .section {
+      max-width: 1000px;
+      margin: 80px auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 60px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .section-text {
+      flex: 1;
+    }
+
+    .section-text h2 {
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
+
+    .section-text ul {
+      list-style: none;
+      color: #aaa;
+      line-height: 1.8;
+    }
+
+    .section-text li::before {
+      content: "• ";
+      color: #4ade80;
+    }
+
+    .section-box {
+      flex: 1;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      height: 260px;
+    }
+
+    /* SIMPLE SECTION */
+    .simple {
+      text-align: center;
+      max-width: 700px;
+      margin: 100px auto;
+      padding: 0 20px;
+    }
+
+    .simple h2 {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .simple p {
+      color: #888;
+    }
+
+    /* STEPS */
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+
+    .step {
+      text-align: center;
+      max-width: 160px;
+    }
+
+    .step h4 {
+      margin-bottom: 8px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: #888;
+    }
+
+    /* CTA */
+    .cta {
+      margin: 100px 20px;
+      padding: 50px;
+      border-radius: 20px;
+      text-align: center;
+      background: radial-gradient(circle at center, #134e3a, #020202);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .cta h2 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .cta p {
+      color: #aaa;
+      margin-bottom: 20px;
+    }
+/* MODAL */
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(10px);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: #0d0d0d;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 28px;
+  width: 90%;
+  max-width: 460px;
+  padding: 40px 40px 36px;
+  box-shadow:
+    0 0 0 1px rgba(63,208,182,0.08),
+    0 40px 100px rgba(0,0,0,0.9),
+    0 0 60px rgba(63,208,182,0.06) inset;
+  animation: modalIn 0.25s cubic-bezier(0.22,1,0.36,1) both;
+  position: relative;
+  overflow: hidden;
+}
+
+.modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #3fd0b6, transparent);
+  opacity: 0.8;
+}
+
+.modal-icon {
+  text-align: center;
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.close {
+  position: absolute;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: rgba(255,255,255,0.3);
+  cursor: pointer;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: color 0.15s, background 0.15s;
+  line-height: 1;
+}
+
+.close:hover {
+  color: rgba(255,255,255,0.8);
+  background: rgba(255,255,255,0.1);
+}
+
+.modal-title {
+  font-weight: 700;
+  color: white;
+  font-size: 22px;
+  letter-spacing: -0.4px;
+}
+
+.modal-subtitle {
+  text-align: center;
+  color: rgba(255,255,255,0.35);
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+
+.modal label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 8px;
+}
+
+.modal .field {
+  margin-bottom: 18px;
+}
+
+.modal input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04);
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.modal input:focus {
+  border-color: rgba(63,208,182,0.45);
+  background: rgba(63,208,182,0.04);
+  box-shadow: 0 0 0 3px rgba(63,208,182,0.08);
+}
+
+.modal input::placeholder {
+  color: rgba(255,255,255,0.18);
+}
+
+.full {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 15px;
+  padding: 15px;
+}
+
+  </style>
+</head>
+<script>
+function openModal() {
+  document.getElementById("applyModal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("applyModal").style.display = "none";
+}
+
+async function submitForm() {
+  const data = {
+    name: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    instagram: document.getElementById("instagram").value,
+    teach: document.getElementById("teach").value
+  };
+
+  if (!data.name || !data.email) {
+    alert("Please enter name and email");
+    return;
+  }
+
+  try {
+    await fetch("https://script.google.com/macros/s/AKfycbzL7BGJ7zKqCN8baAH0CEQg1tus-UQBQh5WXzDLGoDW7ZCb6K9eKB6Xc0Jbu8R5YFuBWw/exec", {
+      method: "POST",
+  mode: "no-cors", // 👈 important
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify(data)
+});
+
+     document.getElementById("formStep").style.display = "none";
+  document.getElementById("successStep").style.display = "block";
+
+} catch (err) {
+  alert("Submission failed");
+}
+}
+
+window.onclick = function(e) {
+  const modal = document.getElementById("applyModal");
+  if (e.target === modal) {
+    modal.style.display = "none";
+  }
+};
+</script>
+
+<body>
+
+  <!-- NAV -->
+  <div class="nav">
+    <a href="index.html" class="logo">⚡ Spark</a>
+    <div class="nav-right">
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+  <h1>Share Your Spark. Build Real Connections.</h1>
+
+  <p>
+    We’re inviting a small group of founding instructors to lead the first live classes on Spark.
+  </p>
+
+  <div class="hero-buttons">
+    <button class="btn btn-primary" onclick="openModal()">
+      Apply as Founding Instructor
+    </button>
+  </div>
+
+  <p style="margin-top:12px; font-size:14px; color:#777;">
+    Limited to 5–10 instructors
+  </p>
+</div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="cards">
+    <div class="card">
+      <h3>⚡ Founding Access</h3>
+      <p>Be one of the first 5–10 instructors on Spark</p>
+    </div>
+
+    <div class="card">
+      <h3>👥 Real Classes</h3>
+      <p>Small groups. Live interaction. No passive content</p>
+    </div>
+
+    <div class="card">
+      <h3>📈 Early Growth</h3>
+      <p>We help you fill your first sessions</p>
+    </div>
+  </div>
+
+  </div>
+<div id="applyModal" class="modal">
+  <div class="modal-content">
+
+    <div class="modal-icon">⚡</div>
+    <div class="modal-header">
+      <div class="modal-title">Apply to Teach</div>
+      <span class="close" onclick="closeModal()">&times;</span>
+    </div>
+    <p class="modal-subtitle">Limited to 5–10 founding instructors</p>
+
+    <!-- FORM STEP -->
+    <div id="formStep">
+      <div class="field">
+        <label>Your name</label>
+        <input id="name" type="text" placeholder="Jane Smith" />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input id="email" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label>Instagram or website</label>
+        <input id="instagram" type="text" placeholder="@handle or https://..." />
+      </div>
+      <div class="field">
+        <label>What do you teach?</label>
+        <input id="teach" type="text" placeholder="e.g. Yoga, Breathwork, Meditation" />
+      </div>
+
+      <button class="btn btn-primary full" onclick="submitForm()">
+        Apply Now →
+      </button>
+    </div>
+
+    <!-- SUCCESS STEP -->
+    <div id="successStep" style="display:none; text-align:center; padding:30px 0 10px;">
+      <div style="
+        width:64px; height:64px;
+        background:rgba(63,208,182,0.12);
+        border:1px solid rgba(63,208,182,0.25);
+        border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:28px;
+        margin:0 auto 20px;
+      ">⚡</div>
+      <h3 style="margin-bottom:10px; font-size:22px; font-weight:700; letter-spacing:-0.3px;">You’re in</h3>
+      <p style="color:rgba(255,255,255,0.45); font-size:15px; line-height:1.7; max-width:280px; margin:0 auto;">
+        We’ll reach out shortly with next steps for founding instructors.
+      </p>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
