@@ -74,6 +74,7 @@
   <div id="video-container"></div>
 </div>
 
+<script src="./config.js"></script>
 <script src="./livekit-client.js"></script>
 
 <script>
@@ -125,7 +126,7 @@ localStorage.setItem("liveClasses", JSON.stringify(existing));
     roomLinkEl.innerText = joinLink;
 
     const res = await fetch(
-      `https://spark-backend-2-zl78.onrender.com/token?room=${roomName}&name=teacher`
+      `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&name=teacher`
     );
     const data = await res.json();
 

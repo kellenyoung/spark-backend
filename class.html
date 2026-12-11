@@ -3,6 +3,7 @@
 <head>
   <title>Class</title>
   <link rel="stylesheet" href="golive.css?v=60" />
+  <script src="./config.js"></script>
   <script src="./node_modules/livekit-client/dist/livekit-client.umd.js"></script>
 </head>
 
@@ -95,7 +96,7 @@
 
       userName = user.name;
 
-      const res = await fetch("https://sputter-saffron-boggle.ngrok-free.dev/token");
+      const res = await fetch(`${SPARK_API}/token`);
       const data = await res.json();
 
       room = await connect(data.url, data.token);

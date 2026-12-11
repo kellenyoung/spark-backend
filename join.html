@@ -47,6 +47,7 @@
   margin-top:40px;
 "></div>
 
+<script src="./config.js"></script>
 <script src="./livekit-client.js"></script>
 
 <script>
@@ -74,7 +75,7 @@ taughtByEl.innerText = currentClass?.teacherName
 async function joinRoom() {
   try {
     const res = await fetch(
-      `https://spark-backend-2-zl78.onrender.com/token?room=${roomName}&name=user-${Date.now()}`
+      `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&name=user-${Date.now()}`
     );
     const data = await res.json();
 
