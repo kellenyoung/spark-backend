@@ -1,80 +1,180 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Go Live</title>
-  <link rel="stylesheet" href="golive.css?v=32" />
-  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.7/dist/livekit-client.umd.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #eaeaea;
+      background: radial-gradient(circle at 50% 20%, rgba(29,185,145,0.15), transparent 40%), #050505;
+      text-align: center;
+    }
+
+    .hero {
+      padding: 80px 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: rgba(255,255,255,0.6);
+    }
+
+    button {
+      padding: 14px 22px;
+      border-radius: 12px;
+      border: none;
+      background: #3fd0b6;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    #video-container {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    video {
+      width: 900px;
+      max-width: 100%;
+      border-radius: 16px;
+      background: black;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    }
+
+    #roomLink {
+      margin-top: 20px;
+      color: #3fd0b6;
+      word-break: break-all;
+    }
+  </style>
 </head>
 
 <body>
-  <div class="studio">
 
-    <video id="camera" autoplay muted></video>
-    <div id="videoGrid" class="video-grid"></div>
+<div class="hero">
+  <h1 id="classTitle">Go Live</h1>
+  <p id="classDesc"></p>
 
-    <button id="startBtn">Start Class</button>
-    <button id="endBtn">End Class</button>
+  <button id="startBtn">Start Class</button>
+  <button id="leaveBtn">End Class</button>
 
-    <div id="participants"></div>
+  <p id="status"></p>
+  <p id="roomLink"></p>
 
-  </div>
+  <div id="video-container"></div>
+</div>
 
-  <script>
-    if (!window.LiveKit) {
-  console.error("LiveKit failed to load");
+<script src="./config.js"></script>
+<script src="./livekit-client.js"></script>
+
+<script>
+let room;
+let roomName;
+
+const startBtn = document.getElementById("startBtn");
+const leaveBtn = document.getElementById("leaveBtn");
+const videoContainer = document.getElementById("video-container");
+const status = document.getElementById("status");
+const roomLinkEl = document.getElementById("roomLink");
+const classTitleEl = document.getElementById("classTitle");
+const classDescEl = document.getElementById("classDesc");
+
+// 🔥 LOAD CLASS DATA FROM CREATE PAGE
+const classData = JSON.parse(localStorage.getItem("currentClass"));
+
+if (classData) {
+  classTitleEl.innerText = classData.title;
+  classDescEl.innerText = classData.desc;
 } else {
-  const { connect } = window.LiveKit;
+  classTitleEl.innerText = "Live Class";
 }
 
-    const ROOM = "class-" + new URLSearchParams(location.search).get("id");
+// START CLASS
+startBtn.onclick = async () => {
+  try {
+    startBtn.disabled = true;
 
-    let room;
-    let participants = [];
+    roomName = "class-" + Date.now();
 
-    function render() {
-      document.getElementById("participants").innerHTML =
-        participants.map(p => `<div>${p}</div>`).join("");
-    }
+    // ✅ SAVE TO MULTIPLE CLASSES
+    const classData = JSON.parse(localStorage.getItem("currentClass")) || {};
 
-    startBtn.onclick = async () => {
-      const res = await fetch("https://sputter-saffron-boggle.ngrok-free.dev/token");
-      const data = await res.json();
+const existing = JSON.parse(localStorage.getItem("liveClasses")) || [];
 
-      room = await connect(data.url, data.token);
+existing.push({
+  title: classData.title || "Live Class",
+  classImage: classData.classImage || "",  // 
+  room: roomName
+});
 
-      const video = await createLocalVideoTrack();
-      const audio = await createLocalAudioTrack();
+localStorage.setItem("liveClasses", JSON.stringify(existing));
 
-      camera.srcObject = new MediaStream([video.mediaStreamTrack]);
+    localStorage.setItem("liveClasses", JSON.stringify(existing));
 
-      await room.localParticipant.publishTrack(video);
-      await room.localParticipant.publishTrack(audio);
+    // show join link
+    const joinLink = `${window.location.origin}/join.html?room=${roomName}`;
+    roomLinkEl.innerText = joinLink;
 
-      sendState("live");
-    };
+    const res = await fetch(
+      `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&name=teacher`
+    );
+    const data = await res.json();
 
-    endBtn.onclick = () => {
-      sendState("ended");
-      room.disconnect();
-    };
+    const roomInstance = new LivekitClient.Room();
+    await roomInstance.connect(data.url, data.token);
+    room = roomInstance;
 
-    function sendState(state) {
-      room.localParticipant.publishData(
-        new TextEncoder().encode(JSON.stringify({
-          type: "state",
-          value: state
-        }))
-      );
-    }
-
-    room?.on?.("dataReceived", (payload) => {
-      const msg = JSON.parse(new TextDecoder().decode(payload));
-
-      if (msg.type === "join") participants.push(msg.name);
-      if (msg.type === "leave") participants = participants.filter(p => p !== msg.name);
-
-      render();
+    const tracks = await LivekitClient.createLocalTracks({
+      audio: true,
+      video: true,
     });
-  </script>
+
+    for (const track of tracks) {
+      await room.localParticipant.publishTrack(track);
+      videoContainer.appendChild(track.attach());
+    }
+
+    status.innerText = "🔴 LIVE";
+
+    // show students joining
+    room.on("trackSubscribed", (track) => {
+      videoContainer.appendChild(track.attach());
+    });
+
+  } catch (err) {
+    console.error("❌ Error:", err);
+    status.innerText = "Error starting class";
+  }
+};
+
+// END CLASS
+leaveBtn.onclick = () => {
+  if (room) {
+    room.disconnect();
+    room = null;
+  }
+
+  // remove class from storage
+  let existing = JSON.parse(localStorage.getItem("liveClasses")) || [];
+  existing = existing.filter(c => c.room !== roomName);
+  localStorage.setItem("liveClasses", JSON.stringify(existing));
+
+  videoContainer.innerHTML = "";
+  status.innerText = "";
+  roomLinkEl.innerText = "";
+  startBtn.disabled = false;
+};
+</script>
+
 </body>
 </html>

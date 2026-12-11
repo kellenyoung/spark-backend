@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Teacher Profile</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: #eaeaea;
+
+  background:
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(29,185,145,0.15),
+      transparent 60%
+    ),
+    #050505;
+}
+
+    /* 🔥 CLEAN GLOW (NO CUTS) */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(29,185,145,0.15),
+        transparent 40%,
+        transparent 60%,
+        rgba(29,185,145,0.08)
+      );
+    }
+
+    /* NAV */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      padding: 20px 28px;
+      font-weight: 600;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* PROFILE */
+    .profile {
+      text-align: center;
+      padding: 140px 20px 60px;
+    }
+
+    .profile img {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #222;
+      margin-bottom: 16px;
+    }
+
+    .profile h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .profile p {
+      margin-top: 6px;
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+    }
+
+    /* SECTION TITLE */
+    .section-title {
+  text-align: center;
+  margin-top: 80px;
+  margin-bottom: 24px;
+  font-size: 30px;
+  font-weight: 900;
+  color: rgba(FFFFFF);
+    }
+
+    /* CLASSES */
+    .classes {
+      max-width: 1000px;
+      margin: 0 auto 80px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      padding: 0 20px;
+    }
+
+    .card {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #111;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-image {
+      height: 140px;
+      background: #222;
+    }
+
+    .card-body {
+      padding: 12px;
+    }
+
+    .card-body h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .live {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #3fd0b6;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="nav" onclick="window.location.href='/'">
+  ⚡ Spark
+</div>
+
+<div class="profile">
+  <img id="teacherImage" />
+  <h1 id="teacherName">Instructor</h1>
+</div>
+
+<div class="section-title">LIVE CLASSES</div>
+
+<div class="classes" id="classList"></div>
+
+<script>
+var classData = JSON.parse(localStorage.getItem("currentClass")) || {};
+var liveClasses = JSON.parse(localStorage.getItem("liveClasses")) || [];
+
+document.getElementById("teacherName").innerText =
+  classData.teacherName || "Instructor";
+
+if (classData.teacherImage) {
+  document.getElementById("teacherImage").src = classData.teacherImage;
+}
+
+var container = document.getElementById("classList");
+
+for (var i = 0; i < liveClasses.length; i++) {
+  var c = liveClasses[i];
+
+  var card = document.createElement("div");
+  card.className = "card";
+
+  var imageStyle = c.classImage
+    ? "background-image:url('" + c.classImage + "'); background-size:cover; background-position:center;"
+    : "background:#222;";
+
+  card.innerHTML =
+    '<div class="card-image" style="' + imageStyle + '"></div>' +
+    '<div class="card-body">' +
+      '<h3>' + c.title + '</h3>' +
+      '<div class="live">🔴 LIVE</div>' +
+    '</div>';
+
+  card.onclick = (function(room) {
+    return function() {
+      window.location.href = "/join.html?room=" + room;
+    };
+  })(c.room);
+
+  container.appendChild(card);
+}
+</script>
+
+</body>
+</html>

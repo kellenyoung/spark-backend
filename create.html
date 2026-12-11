@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Class</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #eaeaea;
+      background: radial-gradient(circle at 50% 20%, rgba(29,185,145,0.15), transparent 40%), #050505;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 120px auto 80px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255,255,255,0.05);
+      color: white;
+      outline: none;
+    }
+
+    input[type="file"] {
+      background: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: #3fd0b6;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    img {
+      margin-top: 10px;
+      border-radius: 12px;
+      max-width: 100%;
+      display: none;
+    }
+
+    .label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 10px;
+      text-align: left;
+    }
+.nav {
+  position: fixed;        /* 🔥 use fixed (not absolute) */
+  top: 0;
+  left: 0;
+  right: 0;
+
+  padding: 20px 28px;
+  display: flex;
+  justify-content: flex-start;
+
+  font-weight: 600;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 1000;
+}
+  </style>
+</head>
+
+<body>
+
+<div class="nav" onclick="window.location.href='/'">
+  ⚡ Spark
+</div>
+
+<div class="container">
+  <h1>Create Class</h1>
+
+  <input id="teacherNameInput" placeholder="Your name" />
+  <input id="title" placeholder="Class Name" />
+  <textarea id="desc" placeholder="Class Description"></textarea>
+
+  <!-- 👤 Teacher Image -->
+  <div class="label">Teacher Profile Image</div>
+  <input type="file" id="teacherImageUpload" accept="image/*" />
+  <img id="teacherPreview" />
+
+  <!-- 🖼 Class Image -->
+  <div class="label">Class Thumbnail</div>
+  <input type="file" id="classImageUpload" accept="image/*" />
+  <img id="classPreview" />
+
+  <button id="goLiveBtn">Create & Go Live</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const titleInput = document.getElementById("title");
+  const descInput = document.getElementById("desc");
+
+  const teacherImageUpload = document.getElementById("teacherImageUpload");
+  const classImageUpload = document.getElementById("classImageUpload");
+
+  const teacherPreview = document.getElementById("teacherPreview");
+  const classPreview = document.getElementById("classPreview");
+
+  const goLiveBtn = document.getElementById("goLiveBtn");
+
+  let teacherImageData = "";
+  let classImageData = "";
+
+  console.log("Create page ready");
+
+  // 👤 Teacher image
+  teacherImageUpload.onchange = () => {
+    const file = teacherImageUpload.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      teacherImageData = e.target.result;
+      teacherPreview.src = teacherImageData;
+      teacherPreview.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  // 🖼 Class image
+  classImageUpload.onchange = () => {
+    const file = classImageUpload.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      classImageData = e.target.result;
+      classPreview.src = classImageData;
+      classPreview.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  // 🚀 Create class
+  goLiveBtn.onclick = () => {
+    console.log("Create clicked");
+
+    const teacherName = document.getElementById("teacherNameInput").value.trim() || "Instructor";
+    const title = titleInput.value.trim() || "Live Class";
+    const desc = descInput.value.trim() || "";
+
+    const classData = {
+      teacherName,
+      teacherImage: teacherImageData,
+      title,
+      desc,
+      classImage: classImageData
+    };
+
+    try {
+      localStorage.setItem("currentClass", JSON.stringify(classData));
+    } catch (e) {
+      alert("Image too large. Try a smaller image.");
+      return;
+    }
+
+    window.location.href = "golive.html";
+  };
+
+});
+</script>
+
+</body>
+</html>

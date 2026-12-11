@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #eaeaea;
+
+      background:
+        radial-gradient(circle at 50% 20%, rgba(29,185,145,0.15), transparent 60%),
+        #050505;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 44px 40px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.4);
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 8px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.06);
+      color: white;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input:focus {
+      border-color: rgba(63,208,182,0.5);
+      background: rgba(255,255,255,0.08);
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.25);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 8px;
+      padding: 16px;
+      border-radius: 50px;
+      border: none;
+      background: #3fd0b6;
+      color: #000;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+      box-shadow: 0 0 28px rgba(63,208,182,0.35);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    button:hover {
+      box-shadow: 0 0 40px rgba(63,208,182,0.55);
+      transform: translateY(-1px);
+    }
+
+    .error {
+      color: #ff6b6b;
+      font-size: 13px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .logo {
+      position: absolute;
+      top: 24px;
+      left: 40px;
+      font-weight: 600;
+      font-size: 18px;
+      text-decoration: none;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+<a href="index.html" class="logo">⚡ Spark</a>
+
+<div class="card">
+
+  <h2>Welcome back</h2>
+  <p class="subtitle">Sign in to your Teacher account</p>
+
+  <div class="field">
+    <label>Email</label>
+    <input id="email" type="email" placeholder="you@example.com" />
+  </div>
+
+  <div class="field">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="••••••••" />
+  </div>
+
+  <button id="loginBtn">Sign in</button>
+
+  <div id="error" class="error"></div>
+
+  <p style="text-align:center; margin-top:32px; font-size:13px; color:rgba(255,255,255,0.3);">Student registration coming soon</p>
+</div>
+
+<script>
+
+const loginBtn = document.getElementById("loginBtn");
+const errorEl = document.getElementById("error");
+
+loginBtn.onclick = () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  const users = JSON.parse(localStorage.getItem("teachers")) || [];
+
+  const user = users.find(u => u.email === email && u.password === password);
+
+  if (!user) {
+    errorEl.innerText = "Invalid login";
+    return;
+  }
+
+  // save logged in user
+  localStorage.setItem("currentUser", JSON.stringify(user));
+
+  // redirect
+  window.location.href = "create.html";
+};
+</script>
+
+</body>
+</html>
