@@ -16,7 +16,7 @@
   </div>
 
   <script>
-    const classes = JSON.parse(localStorage.getItem("spark_upcoming_classes") || []);
+    const classes = JSON.parse(localStorage.getItem("spark_upcoming_classes") || "[]");
 
     const grid = document.getElementById("grid");
 
@@ -34,7 +34,7 @@
 
         <div class="muted">${c.time}</div>
 
-        <a href="class.html?id=${c.id}" class="hero-primary small-btn">
+        <a href="join.html?room=${encodeURIComponent(c.room || '')}" class="hero-primary small-btn">
           Join
         </a>
 

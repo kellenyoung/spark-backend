@@ -72,7 +72,7 @@
 
           <div class="muted">${c.time || ""}</div>
 
-          <a href="class.html?id=${c.id}" class="hero-primary small-btn">
+          <a href="join.html?room=${encodeURIComponent(c.room || '')}" class="hero-primary small-btn">
             Join
           </a>
 
@@ -112,7 +112,7 @@
 
           <div class="muted">${c.time || ""}</div>
 
-          <a href="class.html?id=${c.id}" class="hero-primary small-btn">
+          <a href="join.html?room=${encodeURIComponent(c.room || '')}" class="hero-primary small-btn">
             Join
           </a>
 
