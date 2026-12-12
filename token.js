@@ -98,7 +98,7 @@ async function approvedTeacher(req, res) {
     }
     const user = await userRes.json();
     const profRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=display_name,approved`,
+      `${SUPABASE_URL}/rest/v1/spark_profiles?id=eq.${encodeURIComponent(user.id)}&select=display_name,approved`,
       { headers }
     );
     const rows = profRes.ok ? await profRes.json() : [];

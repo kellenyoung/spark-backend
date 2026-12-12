@@ -8,16 +8,29 @@ window.SparkAuth = (function () {
     return data.session; // null when signed out
   }
 
+  // The signed-in person's Spark profile. Spark shares its Supabase project
+  // with another app, so someone may have an account but no Spark profile
+  // yet: create one on first visit (the database forces approved = false).
   async function profile() {
     const s = await session();
     if (!s) return null;
     const { data, error } = await client
-      .from("profiles")
+      .from("spark_profiles")
       .select("display_name, approved")
       .eq("id", s.user.id)
-      .single();
+      .maybeSingle();
     if (error) throw error;
-    return data;
+    if (data) return data;
+
+    const meta = s.user.user_metadata || {};
+    const fallback = (s.user.email || "").split("@")[0];
+    const display_name = String(meta.display_name || fallback).slice(0, 80);
+    const { error: insertError } = await client
+      .from("spark_profiles")
+      .insert({ id: s.user.id, display_name });
+    // 23505 = already exists (e.g. created in another tab at the same moment)
+    if (insertError && insertError.code !== "23505") throw insertError;
+    return { display_name, approved: false };
   }
 
   // Gate for teacher-only pages. Sends signed-out visitors to the login page

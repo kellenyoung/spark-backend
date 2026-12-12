@@ -1,53 +1,47 @@
 -- Spark teacher accounts. Run once in Supabase: SQL Editor -> New query -> paste -> Run.
 --
--- Every sign-up gets a profile with approved = false. To approve a teacher,
--- open Table Editor -> profiles and tick "approved" on their row.
--- Teachers can read their own profile and change their display name,
--- but they cannot approve themselves.
+-- Spark shares this Supabase project with another app, so everything here is
+-- prefixed "spark_" and nothing is attached to auth.users itself: a Spark
+-- profile is created by the Spark pages the first time someone signs in to
+-- Spark. Sign-ups for the other app are not affected.
+--
+-- Every Spark profile starts with approved = false. To approve a teacher,
+-- open Table Editor -> spark_profiles and tick "approved" on their row.
+-- Teachers can create and read their own profile and change their display
+-- name, but they cannot approve themselves.
 
-create table if not exists public.profiles (
+create table if not exists public.spark_profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   display_name text not null default '' check (char_length(display_name) <= 80),
   approved boolean not null default false,
   created_at timestamptz not null default now()
 );
 
-alter table public.profiles enable row level security;
+alter table public.spark_profiles enable row level security;
 
-drop policy if exists "Teachers read own profile" on public.profiles;
-create policy "Teachers read own profile"
-  on public.profiles for select
+drop policy if exists "Spark teachers read own profile" on public.spark_profiles;
+create policy "Spark teachers read own profile"
+  on public.spark_profiles for select
   to authenticated
   using ((select auth.uid()) = id);
 
-drop policy if exists "Teachers update own profile" on public.profiles;
-create policy "Teachers update own profile"
-  on public.profiles for update
+drop policy if exists "Spark teachers create own profile" on public.spark_profiles;
+create policy "Spark teachers create own profile"
+  on public.spark_profiles for insert
+  to authenticated
+  with check ((select auth.uid()) = id);
+
+drop policy if exists "Spark teachers update own profile" on public.spark_profiles;
+create policy "Spark teachers update own profile"
+  on public.spark_profiles for update
   to authenticated
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
 -- Row-level policies cover which rows; these grants cover which columns.
--- Signed-in users may only ever change display_name, never approved.
-revoke insert, update, delete on public.profiles from anon, authenticated;
-grant select on public.profiles to authenticated;
-grant update (display_name) on public.profiles to authenticated;
-
--- Create the profile automatically when someone signs up.
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  insert into public.profiles (id, display_name)
-  values (new.id, left(coalesce(new.raw_user_meta_data ->> 'display_name', ''), 80));
-  return new;
-end;
-$$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
+-- Signed-in users may only ever set id and display_name, never approved,
+-- so every self-created profile starts unapproved.
+revoke all on public.spark_profiles from anon, authenticated;
+grant select on public.spark_profiles to authenticated;
+grant insert (id, display_name) on public.spark_profiles to authenticated;
+grant update (display_name) on public.spark_profiles to authenticated;
