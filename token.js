@@ -54,8 +54,8 @@ function pruneStale() {
   }
 }
 
-function findWithKey(req, res) {
-  const c = liveClasses.get(req.params.room);
+function findWithKey(req, res, room = req.params.room) {
+  const c = liveClasses.get(room);
   if (!c) {
     res.status(404).json({ error: "Class not found" });
     return null;
@@ -128,26 +128,54 @@ app.delete("/classes/:room", (req, res) => {
   res.status(204).end();
 });
 
+// ---- Tokens -------------------------------------------------------------
+// Teacher: GET /token?room=R&role=teacher with the class's X-End-Key header.
+//   Only the page that registered the class gets the "teacher" identity.
+// Student: GET /token?room=R&name=Maya. The class must be live. The server
+//   picks a random identity; the name is only a display name.
+const MAX_NAME = 40;
+
+async function makeToken(room, identity, name) {
+  const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
+    identity,
+    name,
+    ttl: "1h",
+  });
+  at.addGrant({
+    roomJoin: true,
+    room,
+    canPublish: true,
+    canPublishData: true,
+    canSubscribe: true,
+  });
+  return at.toJwt();
+}
+
 app.get("/token", async (req, res) => {
   try {
-    const room = req.query.room || "default-room";
-    const name = req.query.name || "guest";
+    pruneStale();
+    const room = text(req.query.room, 64);
+    if (!ROOM_RE.test(room)) return res.status(400).json({ error: "Invalid room" });
 
-    const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
-      identity: name,
-      ttl: "1h",
-    });
-    at.addGrant({
-      roomJoin: true,
-      room,
-      canPublish: true,
-      canSubscribe: true,
-    });
+    if (req.query.role === "teacher") {
+      const c = findWithKey(req, res, room);
+      if (!c) return;
+      const token = await makeToken(room, "teacher", c.info.teacherName || "Teacher");
+      return res.json({ token, url: LIVEKIT_URL });
+    }
 
-    res.json({ token: await at.toJwt(), url: LIVEKIT_URL });
+    const c = liveClasses.get(room);
+    if (!c) return res.status(404).json({ error: "Class isn't live" });
+
+    const name = text(req.query.name, MAX_NAME).replace(/[\u0000-\u001f\u007f]/g, "");
+    if (!name) return res.status(400).json({ error: "Name required" });
+    if (/teacher/i.test(name)) return res.status(400).json({ error: "Please pick a different name" });
+
+    const identity = "student-" + crypto.randomBytes(6).toString("hex");
+    res.json({ token: await makeToken(room, identity, name), url: LIVEKIT_URL });
   } catch (err) {
     console.error("❌ Token error:", err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: "Could not create token" });
   }
 });
 
