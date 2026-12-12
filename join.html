@@ -49,6 +49,7 @@
 
 <script src="./config.js"></script>
 <script src="./livekit-client.js"></script>
+<script src="./chat.js"></script>
 
 <script>
 let room;
@@ -82,6 +83,7 @@ async function joinRoom() {
     const roomInstance = new LivekitClient.Room();
     await roomInstance.connect(data.url, data.token);
     room = roomInstance;
+    SparkChat.attach(room);
 
     console.log("✅ Joined room");
 

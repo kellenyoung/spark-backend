@@ -7,3 +7,8 @@
     ? "http://localhost:3000"
     : "https://spark-backend-2-zl78.onrender.com";
 })();
+
+// Wake the backend as soon as a page opens. Render's free tier sleeps when
+// idle and takes 10-20s to start, so this starts it before anyone clicks
+// Go Live or Join. Failures are ignored; the real request will retry.
+fetch(window.SPARK_API + "/").catch(() => {});
