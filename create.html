@@ -80,6 +80,8 @@
 }
   </style>
   <script src="./config.js"></script>
+  <script src="./supabase.js"></script>
+  <script src="./auth.js"></script>
 </head>
 
 <body>
@@ -91,7 +93,7 @@
 <div class="container">
   <h1>Create Class</h1>
 
-  <input id="teacherNameInput" placeholder="Your name" />
+  <p id="teachingAs" style="color:rgba(255,255,255,0.6); font-size:14px; margin:-6px 0 18px;"></p>
   <input id="title" placeholder="Class Name" />
   <textarea id="desc" placeholder="Class Description"></textarea>
 
@@ -109,7 +111,19 @@
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+
+  // Teachers only: signed-out visitors go to login, unapproved see a notice.
+  const { profile } = await SparkAuth.requireTeacher();
+  const accountName = profile.display_name || "Instructor";
+  const teachingAs = document.getElementById("teachingAs");
+  teachingAs.textContent = "Teaching as " + accountName + " · ";
+  const signOutLink = document.createElement("a");
+  signOutLink.href = "#";
+  signOutLink.textContent = "Sign out";
+  signOutLink.style.color = "#3fd0b6";
+  signOutLink.onclick = (e) => { e.preventDefault(); SparkAuth.signOut(); };
+  teachingAs.appendChild(signOutLink);
 
   const titleInput = document.getElementById("title");
   const descInput = document.getElementById("desc");
@@ -163,7 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
   goLiveBtn.onclick = () => {
     console.log("Create clicked");
 
-    const teacherName = document.getElementById("teacherNameInput").value.trim() || "Instructor";
+    const teacherName = accountName;
     const title = titleInput.value.trim() || "Live Class";
     const desc = descInput.value.trim() || "";
 

@@ -1,0 +1,67 @@
+// Teacher sign-in helpers, shared by login.html, create.html and golive.html.
+// Load after config.js and supabase.js.
+window.SparkAuth = (function () {
+  const client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+  async function session() {
+    const { data } = await client.auth.getSession();
+    return data.session; // null when signed out
+  }
+
+  async function profile() {
+    const s = await session();
+    if (!s) return null;
+    const { data, error } = await client
+      .from("profiles")
+      .select("display_name, approved")
+      .eq("id", s.user.id)
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  // Gate for teacher-only pages. Sends signed-out visitors to the login page
+  // and shows a notice instead of the page to teachers awaiting approval.
+  // Resolves with { session, profile } for approved teachers.
+  async function requireTeacher() {
+    const s = await session();
+    if (!s) {
+      const back = encodeURIComponent(location.pathname.replace(/^\//, "") + location.search);
+      location.replace("login.html?next=" + back);
+      return new Promise(() => {}); // page is navigating away
+    }
+    const p = await profile();
+    if (!p || !p.approved) {
+      document.body.innerHTML = `
+        <div style="max-width:460px;margin:120px auto;padding:0 24px;text-align:center;
+                    font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#eaeaea;">
+          <h2 style="margin-bottom:12px;">Your teacher account is pending approval</h2>
+          <p style="color:rgba(255,255,255,0.6);line-height:1.5;">
+            Thanks for signing up! You'll be able to create and teach classes once
+            the Spark team approves your account.
+          </p>
+          <p><a href="#" id="signOutLink" style="color:#3fd0b6;">Sign out</a></p>
+        </div>`;
+      document.body.style.background = "#050505";
+      document.getElementById("signOutLink").onclick = async (e) => {
+        e.preventDefault();
+        await signOut();
+      };
+      return new Promise(() => {}); // stop the page here
+    }
+    return { session: s, profile: p };
+  }
+
+  // Current access token for backend calls (supabase-js refreshes it as needed).
+  async function accessToken() {
+    const s = await session();
+    return s ? s.access_token : null;
+  }
+
+  async function signOut() {
+    await client.auth.signOut();
+    location.href = "login.html";
+  }
+
+  return { client, session, profile, requireTeacher, accessToken, signOut };
+})();

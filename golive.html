@@ -75,6 +75,8 @@
 </div>
 
 <script src="./config.js"></script>
+<script src="./supabase.js"></script>
+<script src="./auth.js"></script>
 <script src="./livekit-client.js"></script>
 <script src="./chat.js"></script>
 
@@ -89,6 +91,10 @@ const status = document.getElementById("status");
 const roomLinkEl = document.getElementById("roomLink");
 const classTitleEl = document.getElementById("classTitle");
 const classDescEl = document.getElementById("classDesc");
+
+// Teachers only: signed-out visitors go to login, unapproved see a notice.
+startBtn.disabled = true;
+SparkAuth.requireTeacher().then(() => { startBtn.disabled = false; });
 
 // 🔥 LOAD CLASS DATA FROM CREATE PAGE
 const classData = JSON.parse(localStorage.getItem("currentClass"));
@@ -126,18 +132,24 @@ function shrinkImage(dataUrl, maxWidth = 640) {
 
 async function registerClass() {
   const info = JSON.parse(localStorage.getItem("currentClass")) || {};
+  // The backend checks this sign-in token: only approved teachers can list a
+  // class, and the teacher name shown to students comes from their account.
+  const token = await SparkAuth.accessToken();
+  if (!token) throw new Error("Signed out. Sign in again to go live.");
   const res = await fetch(`${SPARK_API}/classes`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
     body: JSON.stringify({
       room: roomName,
       title: info.title || "Live Class",
       desc: info.desc || "",
-      teacherName: info.teacherName || "",
       classImage: await shrinkImage(info.classImage),
     }),
   });
-  if (!res.ok) throw new Error("Could not list class: HTTP " + res.status);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Could not list class (HTTP " + res.status + ")");
+  }
   endKey = (await res.json()).endKey;
 }
 
@@ -214,7 +226,7 @@ startBtn.onclick = async () => {
 
   } catch (err) {
     console.error("❌ Error:", err);
-    status.innerText = "Error starting class";
+    status.innerText = "Couldn't start class: " + err.message;
     if (room) { room.disconnect(); room = null; }
     SparkChat.detach();
     unlistClass();

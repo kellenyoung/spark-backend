@@ -97,6 +97,9 @@
       transition: box-shadow 0.2s, transform 0.2s;
     }
 
+    button:disabled { opacity: 0.6; cursor: default; }
+    .card a { text-decoration: none; }
+    [hidden] { display: none !important; }
     button:hover {
       box-shadow: 0 0 40px rgba(63,208,182,0.55);
       transform: translateY(-1px);
@@ -126,51 +129,157 @@
 <a href="index.html" class="logo">⚡ Spark</a>
 
 <div class="card">
+  <h2 id="heading">Welcome back</h2>
+  <p class="subtitle" id="subtitle">Sign in to your Teacher account</p>
 
-  <h2>Welcome back</h2>
-  <p class="subtitle">Sign in to your Teacher account</p>
+  <form id="authForm" novalidate>
+    <div class="field" id="nameField" hidden>
+      <label for="displayName">Your name (shown to students)</label>
+      <input id="displayName" type="text" maxlength="80" autocomplete="name" placeholder="Sarah M." />
+    </div>
+    <div class="field" id="emailField">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com" />
+    </div>
+    <div class="field" id="passwordField">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+    </div>
+    <button id="submitBtn" type="submit">Sign in</button>
+  </form>
 
-  <div class="field">
-    <label>Email</label>
-    <input id="email" type="email" placeholder="you@example.com" />
-  </div>
+  <div id="error" class="error" role="alert"></div>
+  <div id="notice" class="error" style="color:#3fd0b6;" role="status"></div>
 
-  <div class="field">
-    <label>Password</label>
-    <input id="password" type="password" placeholder="••••••••" />
-  </div>
-
-  <button id="loginBtn">Sign in</button>
-
-  <div id="error" class="error"></div>
-
-  <p style="text-align:center; margin-top:32px; font-size:13px; color:rgba(255,255,255,0.3);">Student registration coming soon</p>
+  <p class="switch" style="text-align:center; margin-top:24px; font-size:13px; color:rgba(255,255,255,0.45);">
+    <a href="#" id="forgotLink" style="color:rgba(255,255,255,0.6);">Forgot password?</a>
+  </p>
+  <p class="switch" style="text-align:center; margin-top:8px; font-size:13px; color:rgba(255,255,255,0.45);">
+    <span id="switchText">New to Spark?</span>
+    <a href="#" id="switchLink" style="color:#3fd0b6;">Create a teacher account</a>
+  </p>
 </div>
 
+<script src="./config.js"></script>
+<script src="./supabase.js"></script>
+<script src="./auth.js"></script>
 <script>
+const auth = SparkAuth.client;
+const $ = (id) => document.getElementById(id);
+const form = $("authForm"), errorEl = $("error"), noticeEl = $("notice");
 
-const loginBtn = document.getElementById("loginBtn");
-const errorEl = document.getElementById("error");
+// Where to go after signing in. Only same-site relative paths are allowed.
+const nextParam = new URLSearchParams(location.search).get("next") || "";
+const next = /^[A-Za-z0-9_\-]+\.html(\?[^\s]*)?$/.test(nextParam) ? nextParam : "create.html";
 
-loginBtn.onclick = () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value.trim();
+let mode = "signin"; // signin | signup | forgot | reset
 
-  const users = JSON.parse(localStorage.getItem("teachers")) || [];
-
-  const user = users.find(u => u.email === email && u.password === password);
-
-  if (!user) {
-    errorEl.innerText = "Invalid login";
-    return;
-  }
-
-  // save logged in user
-  localStorage.setItem("currentUser", JSON.stringify(user));
-
-  // redirect
-  window.location.href = "create.html";
+const MODES = {
+  signin: { heading: "Welcome back", subtitle: "Sign in to your Teacher account", button: "Sign in",
+            name: false, email: true, password: true, switchText: "New to Spark?", switchLink: "Create a teacher account", forgot: true },
+  signup: { heading: "Become a Spark teacher", subtitle: "Create your account. We'll review it before your first class.", button: "Create account",
+            name: true, email: true, password: true, switchText: "Already have an account?", switchLink: "Sign in", forgot: false },
+  forgot: { heading: "Reset your password", subtitle: "We'll email you a link to set a new one.", button: "Send reset link",
+            name: false, email: true, password: false, switchText: "Remembered it?", switchLink: "Sign in", forgot: false },
+  reset:  { heading: "Choose a new password", subtitle: "At least 8 characters.", button: "Save password",
+            name: false, email: false, password: true, switchText: "", switchLink: "", forgot: false },
 };
+
+function setMode(m) {
+  mode = m;
+  const c = MODES[m];
+  $("heading").textContent = c.heading;
+  $("subtitle").textContent = c.subtitle;
+  $("submitBtn").textContent = c.button;
+  $("nameField").hidden = !c.name;
+  $("emailField").hidden = !c.email;
+  $("passwordField").hidden = !c.password;
+  $("password").autocomplete = m === "signin" ? "current-password" : "new-password";
+  $("switchText").textContent = c.switchText;
+  $("switchLink").textContent = c.switchLink;
+  $("switchLink").parentElement.hidden = !c.switchLink;
+  $("forgotLink").parentElement.hidden = !c.forgot;
+  errorEl.textContent = "";
+  noticeEl.textContent = "";
+}
+
+$("switchLink").onclick = (e) => { e.preventDefault(); setMode(mode === "signin" ? "signup" : "signin"); };
+$("forgotLink").onclick = (e) => { e.preventDefault(); setMode("forgot"); };
+
+// Arriving from a password-reset email: Supabase signs the user in for recovery.
+auth.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") setMode("reset");
+});
+
+// Already signed in? Skip the form (unless resetting a password).
+SparkAuth.session().then((s) => {
+  if (s && mode === "signin" && !location.hash.includes("type=recovery")) location.replace(next);
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  errorEl.textContent = "";
+  noticeEl.textContent = "";
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const displayName = $("displayName").value.trim();
+  const btn = $("submitBtn");
+  btn.disabled = true;
+
+  try {
+    if (mode === "signin") {
+      if (!email || !password) throw new Error("Enter your email and password.");
+      const { error } = await auth.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      location.href = next;
+      return;
+    }
+
+    if (mode === "signup") {
+      if (!displayName) throw new Error("Enter the name students will see.");
+      if (!email) throw new Error("Enter your email.");
+      if (password.length < 8) throw new Error("Use a password of at least 8 characters.");
+      const { data, error } = await auth.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: displayName },
+          emailRedirectTo: location.origin + "/login.html",
+        },
+      });
+      if (error) throw error;
+      if (data.session) { location.href = next; return; } // email confirmation is off
+      noticeEl.textContent = "Check your email to confirm your account, then sign in.";
+      setTimeout(() => { setMode("signin"); noticeEl.textContent = "Confirm your email, then sign in."; }, 4000);
+      return;
+    }
+
+    if (mode === "forgot") {
+      if (!email) throw new Error("Enter your email.");
+      const { error } = await auth.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/login.html" });
+      if (error) throw error;
+      noticeEl.textContent = "If that email has an account, a reset link is on its way.";
+      return;
+    }
+
+    if (mode === "reset") {
+      if (password.length < 8) throw new Error("Use a password of at least 8 characters.");
+      const { error } = await auth.auth.updateUser({ password });
+      if (error) throw error;
+      noticeEl.textContent = "Password saved. Signing you in…";
+      setTimeout(() => { location.href = next; }, 1200);
+      return;
+    }
+  } catch (err) {
+    errorEl.textContent = err.message === "Invalid login credentials"
+      ? "Wrong email or password."
+      : err.message || "Something went wrong. Try again.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+setMode("signin");
 </script>
 
 </body>
