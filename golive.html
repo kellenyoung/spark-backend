@@ -100,27 +100,79 @@ if (classData) {
   classTitleEl.innerText = "Live Class";
 }
 
+// ---- Live class listing (backend) ----
+// The class is listed on the backend so students on other devices see it.
+// endKey proves this page created the class; heartbeats keep it listed.
+let endKey = null;
+let heartbeatTimer = null;
+
+// Shrink an uploaded image (data URL) so it is quick to send and list.
+function shrinkImage(dataUrl, maxWidth = 640) {
+  return new Promise((resolve) => {
+    if (!dataUrl) return resolve("");
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => resolve("");
+    img.src = dataUrl;
+  });
+}
+
+async function registerClass() {
+  const info = JSON.parse(localStorage.getItem("currentClass")) || {};
+  const res = await fetch(`${SPARK_API}/classes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      room: roomName,
+      title: info.title || "Live Class",
+      desc: info.desc || "",
+      teacherName: info.teacherName || "",
+      classImage: await shrinkImage(info.classImage),
+    }),
+  });
+  if (!res.ok) throw new Error("Could not list class: HTTP " + res.status);
+  endKey = (await res.json()).endKey;
+}
+
+async function heartbeat() {
+  if (!endKey) return;
+  try {
+    const res = await fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}/heartbeat`, {
+      method: "POST",
+      headers: { "X-End-Key": endKey },
+    });
+    // 404: the backend restarted and lost its list, so list the class again.
+    if (res.status === 404) await registerClass();
+  } catch (err) {
+    console.warn("Heartbeat failed, will retry:", err);
+  }
+}
+
+function unlistClass() {
+  clearInterval(heartbeatTimer);
+  heartbeatTimer = null;
+  if (!endKey) return;
+  fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}`, {
+    method: "DELETE",
+    headers: { "X-End-Key": endKey },
+    keepalive: true, // lets the request finish if the tab is closing
+  }).catch(() => {});
+  endKey = null;
+}
+
 // START CLASS
 startBtn.onclick = async () => {
   try {
     startBtn.disabled = true;
 
     roomName = "class-" + Date.now();
-
-    // ✅ SAVE TO MULTIPLE CLASSES
-    const classData = JSON.parse(localStorage.getItem("currentClass")) || {};
-
-const existing = JSON.parse(localStorage.getItem("liveClasses")) || [];
-
-existing.push({
-  title: classData.title || "Live Class",
-  classImage: classData.classImage || "",  // 
-  room: roomName
-});
-
-localStorage.setItem("liveClasses", JSON.stringify(existing));
-
-    localStorage.setItem("liveClasses", JSON.stringify(existing));
 
     // show join link
     const joinLink = `${window.location.origin}/join.html?room=${roomName}`;
@@ -148,6 +200,16 @@ localStorage.setItem("liveClasses", JSON.stringify(existing));
 
     status.innerText = "🔴 LIVE";
 
+    // List the class for students. If this fails, the class still runs and
+    // the join link above still works; it just won't show on the homepage.
+    try {
+      await registerClass();
+      heartbeatTimer = setInterval(heartbeat, 30000);
+    } catch (err) {
+      console.error(err);
+      status.innerText = "🔴 LIVE (not listed on the homepage; share the link)";
+    }
+
     // show students joining
     room.on("trackSubscribed", (track) => {
       videoContainer.appendChild(track.attach());
@@ -156,6 +218,7 @@ localStorage.setItem("liveClasses", JSON.stringify(existing));
   } catch (err) {
     console.error("❌ Error:", err);
     status.innerText = "Error starting class";
+    startBtn.disabled = false;
   }
 };
 
@@ -166,17 +229,16 @@ leaveBtn.onclick = () => {
     room = null;
   }
   SparkChat.detach();
-
-  // remove class from storage
-  let existing = JSON.parse(localStorage.getItem("liveClasses")) || [];
-  existing = existing.filter(c => c.room !== roomName);
-  localStorage.setItem("liveClasses", JSON.stringify(existing));
+  unlistClass();
 
   videoContainer.innerHTML = "";
   status.innerText = "";
   roomLinkEl.innerText = "";
   startBtn.disabled = false;
 };
+
+// Closing the tab ends the listing too (heartbeats would expire it in 2 min anyway).
+window.addEventListener("pagehide", unlistClass);
 </script>
 
 </body>
