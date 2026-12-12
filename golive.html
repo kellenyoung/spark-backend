@@ -178,9 +178,16 @@ startBtn.onclick = async () => {
     const joinLink = `${window.location.origin}/join.html?room=${roomName}`;
     roomLinkEl.innerText = joinLink;
 
+    // List the class first: its private endKey is what lets this page
+    // get the teacher token, and students can only join listed classes.
+    await registerClass();
+    heartbeatTimer = setInterval(heartbeat, 30000);
+
     const res = await fetch(
-      `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&name=teacher`
+      `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&role=teacher`,
+      { headers: { "X-End-Key": endKey } }
     );
+    if (!res.ok) throw new Error("Token request failed: HTTP " + res.status);
     const data = await res.json();
 
     const roomInstance = new LivekitClient.Room();
@@ -200,16 +207,6 @@ startBtn.onclick = async () => {
 
     status.innerText = "🔴 LIVE";
 
-    // List the class for students. If this fails, the class still runs and
-    // the join link above still works; it just won't show on the homepage.
-    try {
-      await registerClass();
-      heartbeatTimer = setInterval(heartbeat, 30000);
-    } catch (err) {
-      console.error(err);
-      status.innerText = "🔴 LIVE (not listed on the homepage; share the link)";
-    }
-
     // show students joining
     room.on("trackSubscribed", (track) => {
       videoContainer.appendChild(track.attach());
@@ -218,6 +215,9 @@ startBtn.onclick = async () => {
   } catch (err) {
     console.error("❌ Error:", err);
     status.innerText = "Error starting class";
+    if (room) { room.disconnect(); room = null; }
+    SparkChat.detach();
+    unlistClass();
     startBtn.disabled = false;
   }
 };

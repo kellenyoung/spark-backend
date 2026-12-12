@@ -39,6 +39,18 @@
 
 </div>
 
+<form id="nameForm" style="margin:32px auto 0; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; max-width:420px; padding:0 20px;">
+  <input id="nameInput" type="text" maxlength="40" placeholder="Your name" autocomplete="name" required style="
+    flex:1; min-width:180px; padding:12px 14px; border-radius:12px; font-size:15px;
+    border:1px solid rgba(255,255,255,0.15); background:#0b0b0b; color:#fff;
+  " />
+  <button type="submit" style="
+    padding:12px 20px; border:none; border-radius:12px; background:#3fd0b6;
+    color:#000; font-weight:600; font-size:15px; cursor:pointer;
+  ">Join class</button>
+</form>
+<p id="joinStatus" style="margin-top:16px; font-size:14px; color:rgba(255,255,255,0.6);"></p>
+
 <div id="video-container" style="
   display:flex;
   flex-wrap:wrap;
@@ -74,11 +86,47 @@ fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}`)
   })
   .catch(() => {});
 
-async function joinRoom() {
+// 👤 Ask for a name before joining; remember it for next time.
+const nameForm = document.getElementById("nameForm");
+const nameInput = document.getElementById("nameInput");
+const joinStatus = document.getElementById("joinStatus");
+nameInput.value = localStorage.getItem("sparkName") || "";
+
+if (!roomName) {
+  nameForm.style.display = "none";
+  joinStatus.innerText = "This link is missing its class. Ask your teacher for the full link.";
+}
+
+nameForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = nameInput.value.trim();
+  if (!name) return;
+  nameForm.style.display = "none";
+  joinRoom(name);
+});
+
+let retryTimer = null;
+
+async function joinRoom(name) {
+  clearTimeout(retryTimer);
   try {
+    joinStatus.innerText = "Joining…";
     const res = await fetch(
-      `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&name=user-${Date.now()}`
+      `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&name=${encodeURIComponent(name)}`
     );
+    if (res.status === 404) {
+      // Not live yet (or the teacher's page is re-listing it): keep checking.
+      joinStatus.innerText = "This class isn't live yet. We'll join as soon as it starts…";
+      retryTimer = setTimeout(() => joinRoom(name), 10000);
+      return;
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      joinStatus.innerText = err.error || "Couldn't join. Try again.";
+      nameForm.style.display = "flex";
+      return;
+    }
+    localStorage.setItem("sparkName", name); // only names the server accepted
     const data = await res.json();
 
     const roomInstance = new LivekitClient.Room();
@@ -86,6 +134,7 @@ async function joinRoom() {
     room = roomInstance;
     SparkChat.attach(room);
 
+    joinStatus.innerText = "";
     console.log("✅ Joined room");
 
     // 🎥 YOUR CAMERA
@@ -113,6 +162,8 @@ async function joinRoom() {
 
   } catch (err) {
     console.error("JOIN ERROR:", err);
+    joinStatus.innerText = "Couldn't join. Check your connection and try again.";
+    nameForm.style.display = "flex";
   }
 }
 
@@ -123,7 +174,6 @@ function styleVideo(el) {
   el.style.background = "black";
 }
 
-joinRoom();
 </script>
 
 </body>

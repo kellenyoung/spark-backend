@@ -57,9 +57,12 @@ window.SparkChat = (function () {
   const input = panel.querySelector("input");
   const sendBtn = panel.querySelector("button");
 
-  function label(identity) {
-    if (identity === "teacher") return "Teacher";
-    return "Student " + String(identity || "").slice(-4);
+  // The server gives the teacher the identity "teacher" (students can't get
+  // it); students' names come from their token's display name.
+  function label(participant) {
+    if (!participant) return "Someone";
+    if (participant.identity === "teacher") return "Teacher";
+    return participant.name || "Student";
   }
 
   function add(who, text, mine) {
@@ -89,7 +92,7 @@ window.SparkChat = (function () {
       return;
     }
     if (typeof msg.text !== "string" || !msg.text.trim()) return;
-    add(label(participant && participant.identity), msg.text.slice(0, MAX_LEN), false);
+    add(label(participant), msg.text.slice(0, MAX_LEN), false);
   }
 
   form.addEventListener("submit", async (e) => {
