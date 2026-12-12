@@ -326,67 +326,73 @@
   </div>
 
 <script>
-const container = document.getElementById("classList");
-const classes = JSON.parse(localStorage.getItem("classes")) || [];
-classes.reverse().forEach(c => {
-  const el = document.createElement("div");
-  el.className = "card";
-  el.innerHTML = `
-    ${c.image ? `<img src="${c.image}" style="width:100%; border-radius:12px; margin-bottom:10px;">` : ""}
-    <h3>${c.title}</h3>
-    <p>${c.desc}</p>
-    <a href="/join.html?room=${c.room}">
-      <button class="primary" style="margin-top:10px;">Join</button>
-    </a>
-  `;
-  container.appendChild(el);
-});
-</script>
-<script>
-const container = document.getElementById("live-container");
-const liveClass = JSON.parse(localStorage.getItem("liveClass"));
-if (liveClass) {
+// Live classes come from the backend, so every visitor sees the same list.
+// The sample cards in #live-container stay when nothing is live.
+const liveContainer = document.getElementById("live-container");
+const sampleCards = liveContainer.innerHTML;
+const sampleStyle = liveContainer.getAttribute("style");
+const liveHeading = document.querySelector("#live-section h2");
+const sampleHeading = liveHeading.textContent;
+
+function liveCard(liveClass) {
   const card = document.createElement("div");
-  card.innerHTML = `<h3>${liveClass.title}</h3><p>🔴 LIVE</p>`;
-  card.onclick = () => { window.location.href = `/join.html?room=${liveClass.room}`; };
-  container.appendChild(card);
+  card.style.cssText = "border-radius:16px; overflow:hidden; cursor:pointer; background:#111;";
+
+  const image = document.createElement("div");
+  image.style.cssText = "height:160px; background-size:cover; background-position:center; background-color:#222;";
+  // The backend only accepts base64 image data URLs, so this is safe inside url("").
+  if (liveClass.classImage) image.style.backgroundImage = `url("${liveClass.classImage}")`;
+
+  const body = document.createElement("div");
+  body.style.padding = "16px";
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px;";
+  const title = document.createElement("h3");
+  title.style.cssText = "margin:0; font-size:18px;";
+  title.textContent = liveClass.title; // textContent: titles come from other users
+  const badge = document.createElement("span");
+  badge.style.cssText = "font-size:12px; color:#3fd0b6; white-space:nowrap;";
+  badge.textContent = "🔴 LIVE";
+  row.append(title, badge);
+  const teacher = document.createElement("div");
+  teacher.style.cssText = "margin-top:10px; font-size:14px; color:rgba(255,255,255,0.7);";
+  teacher.textContent = liveClass.teacherName || "";
+  body.append(row, teacher);
+
+  card.append(image, body);
+  card.onclick = () => { window.location.href = `/join.html?room=${encodeURIComponent(liveClass.room)}`; };
+  return card;
 }
-</script>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const container = document.getElementById("live-container");
-  let liveClasses = JSON.parse(localStorage.getItem("liveClasses")) || [];
-  if (!liveClasses.length) return;
 
-  container.innerHTML = "";
-  container.style.display = "grid";
-  container.style.gridTemplateColumns = "repeat(auto-fit, minmax(100px, 1fr))";
-  container.style.gap = "10px";
-  container.style.maxWidth = "600px";
-  container.style.margin = "40px auto";
+async function loadLiveClasses() {
+  let list;
+  try {
+    const res = await fetch(`${SPARK_API}/classes`);
+    if (!res.ok) return;
+    list = await res.json();
+  } catch {
+    return; // backend unreachable: keep whatever is showing
+  }
 
-  liveClasses.forEach((liveClass) => {
-    const card = document.createElement("div");
-    card.style.borderRadius = "16px";
-    card.style.overflow = "hidden";
-    card.style.cursor = "pointer";
-    card.style.background = "#111";
+  if (!list.length) {
+    liveHeading.textContent = sampleHeading;
+    liveContainer.setAttribute("style", sampleStyle);
+    liveContainer.innerHTML = sampleCards;
+    return;
+  }
 
-    card.innerHTML = `
-      <div style="height:160px; background-image:${liveClass.classImage ? `url('${liveClass.classImage}')` : "none"}; background-size:cover; background-position:center; background-color:#222;"></div>
-      <div style="padding:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3 style="margin:0; font-size:18px;">${liveClass.title}</h3>
-          <span style="font-size:12px; color:#3fd0b6;">🔴 LIVE</span>
-        </div>
-        <div style="margin-top:10px; font-size:14px; color:rgba(255,255,255,0.7);">${liveClass.teacherName || ""}</div>
-      </div>
-    `;
+  liveHeading.textContent = "Live Now";
+  liveContainer.innerHTML = "";
+  liveContainer.style.display = "grid";
+  liveContainer.style.gridTemplateColumns = "repeat(auto-fit, minmax(100px, 1fr))";
+  liveContainer.style.gap = "10px";
+  liveContainer.style.maxWidth = "600px";
+  liveContainer.style.margin = "40px auto";
+  list.forEach((c) => liveContainer.appendChild(liveCard(c)));
+}
 
-    card.onclick = () => { window.location.href = `/join.html?room=${liveClass.room}`; };
-    container.appendChild(card);
-  });
-});
+loadLiveClasses();
+setInterval(loadLiveClasses, 20000); // pick up classes that start or end
 </script>
 </body>
 </html>

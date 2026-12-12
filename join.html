@@ -61,17 +61,18 @@ const classNameEl = document.getElementById("className");
 const params = new URLSearchParams(window.location.search);
 const roomName = params.get("room");
 
-// 🔥 show class name (simple version)
-const classes = JSON.parse(localStorage.getItem("liveClasses")) || [];
-
-const currentClass = classes.find(c => c.room === roomName);
-
-classNameEl.innerText = currentClass?.title || "Live Class";
+// 🔥 show class name and teacher, from the backend's live class list
 const taughtByEl = document.getElementById("taughtBy");
+classNameEl.innerText = "Live Class";
 
-taughtByEl.innerText = currentClass?.teacherName
-  ? "Taught by " + currentClass.teacherName
-  : "";
+fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}`)
+  .then((res) => (res.ok ? res.json() : null))
+  .then((info) => {
+    if (!info) return;
+    classNameEl.innerText = info.title || "Live Class";
+    taughtByEl.innerText = info.teacherName ? "Taught by " + info.teacherName : "";
+  })
+  .catch(() => {});
 
 async function joinRoom() {
   try {
