@@ -76,6 +76,7 @@
 
 <script src="./config.js"></script>
 <script src="./livekit-client.js"></script>
+<script src="./chat.js"></script>
 
 <script>
 let room;
@@ -133,6 +134,7 @@ localStorage.setItem("liveClasses", JSON.stringify(existing));
     const roomInstance = new LivekitClient.Room();
     await roomInstance.connect(data.url, data.token);
     room = roomInstance;
+    SparkChat.attach(room);
 
     const tracks = await LivekitClient.createLocalTracks({
       audio: true,
@@ -163,6 +165,7 @@ leaveBtn.onclick = () => {
     room.disconnect();
     room = null;
   }
+  SparkChat.detach();
 
   // remove class from storage
   let existing = JSON.parse(localStorage.getItem("liveClasses")) || [];
