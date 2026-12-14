@@ -130,6 +130,20 @@ async function joinRoom(name) {
     const data = await res.json();
 
     const roomInstance = new LivekitClient.Room();
+
+    // 🎥 RECEIVE OTHERS. Listen before connecting: the teacher's camera is
+    // usually already live, and its track arrives during connect().
+    roomInstance.on("trackSubscribed", (track, publication, participant) => {
+      const el = track.attach();
+      if (track.kind === "video") styleVideo(el);
+      container.appendChild(el);
+      console.log("📺 Track from:", participant.identity);
+    });
+    // Remove someone's video/audio when they leave or stop sharing.
+    roomInstance.on("trackUnsubscribed", (track) => {
+      track.detach().forEach((el) => el.remove());
+    });
+
     await roomInstance.connect(data.url, data.token);
     room = roomInstance;
     SparkChat.attach(room);
@@ -146,18 +160,12 @@ async function joinRoom(name) {
     tracks.forEach(track => {
       room.localParticipant.publishTrack(track);
 
-      const el = track.attach();
-      styleVideo(el);
-      container.appendChild(el);
-    });
-
-    // 🎥 RECEIVE OTHERS
-    room.on("trackSubscribed", (track, publication, participant) => {
-      const el = track.attach();
-      styleVideo(el);
-      container.appendChild(el);
-
-      console.log("📺 Track from:", participant.identity);
+      // Show your own camera, but never play your own microphone (echo).
+      if (track.kind === "video") {
+        const el = track.attach();
+        styleVideo(el);
+        container.appendChild(el);
+      }
     });
 
   } catch (err) {

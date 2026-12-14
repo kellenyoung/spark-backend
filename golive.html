@@ -204,6 +204,15 @@ startBtn.onclick = async () => {
     const data = await res.json();
 
     const roomInstance = new LivekitClient.Room();
+
+    // Students' video/audio. Listen before connecting so nothing is missed.
+    roomInstance.on("trackSubscribed", (track) => {
+      videoContainer.appendChild(track.attach());
+    });
+    roomInstance.on("trackUnsubscribed", (track) => {
+      track.detach().forEach((el) => el.remove());
+    });
+
     await roomInstance.connect(data.url, data.token);
     room = roomInstance;
     SparkChat.attach(room);
@@ -215,15 +224,11 @@ startBtn.onclick = async () => {
 
     for (const track of tracks) {
       await room.localParticipant.publishTrack(track);
-      videoContainer.appendChild(track.attach());
+      // Show your own camera, but never play your own microphone (echo).
+      if (track.kind === "video") videoContainer.appendChild(track.attach());
     }
 
     status.innerText = "🔴 LIVE";
-
-    // show students joining
-    room.on("trackSubscribed", (track) => {
-      videoContainer.appendChild(track.attach());
-    });
 
   } catch (err) {
     console.error("❌ Error:", err);
