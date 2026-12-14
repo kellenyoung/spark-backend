@@ -97,6 +97,9 @@
       transition: box-shadow 0.2s, transform 0.2s;
     }
 
+    button:disabled { opacity: 0.6; cursor: default; }
+    .card a { text-decoration: none; }
+    [hidden] { display: none !important; }
     button:hover {
       box-shadow: 0 0 40px rgba(63,208,182,0.55);
       transform: translateY(-1px);
@@ -126,51 +129,67 @@
 <a href="index.html" class="logo">⚡ Spark</a>
 
 <div class="card">
-
   <h2>Welcome back</h2>
   <p class="subtitle">Sign in to your Teacher account</p>
 
-  <div class="field">
-    <label>Email</label>
-    <input id="email" type="email" placeholder="you@example.com" />
-  </div>
+  <form id="authForm" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com" />
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+    </div>
+    <button id="submitBtn" type="submit">Sign in</button>
+  </form>
 
-  <div class="field">
-    <label>Password</label>
-    <input id="password" type="password" placeholder="••••••••" />
-  </div>
+  <div id="error" class="error" role="alert"></div>
 
-  <button id="loginBtn">Sign in</button>
-
-  <div id="error" class="error"></div>
-
-  <p style="text-align:center; margin-top:32px; font-size:13px; color:rgba(255,255,255,0.3);">Student registration coming soon</p>
+  <p style="text-align:center; margin-top:28px; font-size:13px; line-height:1.5; color:rgba(255,255,255,0.45);">
+    Teacher accounts are set up by the Spark team.<br />
+    Want to teach? <a href="founding-teacher.html" style="color:#3fd0b6;">Apply to be a founding teacher</a><br />
+    Forgot your password? Contact the Spark team.
+  </p>
 </div>
 
+<script src="./config.js"></script>
+<script src="./supabase.js"></script>
+<script src="./auth.js"></script>
 <script>
+// Sign-in only. Accounts are created by the Spark team in Supabase, so this
+// page never triggers sign-up or password-reset emails (Spark shares its
+// Supabase project, and with it the email templates, with another app).
+const auth = SparkAuth.client;
+const $ = (id) => document.getElementById(id);
+const errorEl = $("error");
 
-const loginBtn = document.getElementById("loginBtn");
-const errorEl = document.getElementById("error");
+// Where to go after signing in. Only same-site relative paths are allowed.
+const nextParam = new URLSearchParams(location.search).get("next") || "";
+const next = /^[A-Za-z0-9_\-]+\.html(\?[^\s]*)?$/.test(nextParam) ? nextParam : "create.html";
 
-loginBtn.onclick = () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value.trim();
+// Already signed in? Skip the form.
+SparkAuth.session().then((s) => { if (s) location.replace(next); });
 
-  const users = JSON.parse(localStorage.getItem("teachers")) || [];
-
-  const user = users.find(u => u.email === email && u.password === password);
-
-  if (!user) {
-    errorEl.innerText = "Invalid login";
-    return;
+$("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  errorEl.textContent = "";
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const btn = $("submitBtn");
+  btn.disabled = true;
+  try {
+    if (!email || !password) throw new Error("Enter your email and password.");
+    const { error } = await auth.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    location.href = next;
+  } catch (err) {
+    errorEl.textContent = err.message === "Invalid login credentials"
+      ? "Wrong email or password."
+      : err.message || "Something went wrong. Try again.";
+    btn.disabled = false;
   }
-
-  // save logged in user
-  localStorage.setItem("currentUser", JSON.stringify(user));
-
-  // redirect
-  window.location.href = "create.html";
-};
+});
 </script>
 
 </body>

@@ -12,7 +12,13 @@ if (fs.existsSync(envPath) && typeof process.loadEnvFile === "function") {
 }
 
 // Fail at startup, not on the first request, if LiveKit settings are missing.
-const REQUIRED = ["LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "LIVEKIT_URL"];
+const REQUIRED = [
+  "LIVEKIT_API_KEY",
+  "LIVEKIT_API_SECRET",
+  "LIVEKIT_URL",
+  "SUPABASE_URL",
+  "SUPABASE_ANON_KEY",
+];
 const missing = REQUIRED.filter((name) => !process.env[name]);
 if (missing.length) {
   console.error(`❌ Missing environment variables: ${missing.join(", ")}`);
@@ -20,7 +26,8 @@ if (missing.length) {
   process.exit(1);
 }
 
-const { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL } = process.env;
+const { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, SUPABASE_ANON_KEY } = process.env;
+const SUPABASE_URL = process.env.SUPABASE_URL.replace(/\/+$/, "");
 const PORT = process.env.PORT || 3000;
 
 const app = express();
@@ -70,6 +77,44 @@ function findWithKey(req, res, room = req.params.room) {
   return c;
 }
 
+// ---- Teacher check (Supabase) --------------------------------------------
+// Asks Supabase who the sign-in token belongs to, then reads that teacher's
+// profile with their own token (row-level security only lets them read their
+// own row). Returns { id, name } for approved teachers, otherwise sends the
+// error response and returns null.
+async function approvedTeacher(req, res) {
+  const header = req.get("Authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) {
+    res.status(401).json({ error: "Sign in to go live" });
+    return null;
+  }
+  const headers = { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token };
+  try {
+    const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers });
+    if (!userRes.ok) {
+      res.status(401).json({ error: "Sign-in expired. Sign in again." });
+      return null;
+    }
+    const user = await userRes.json();
+    const profRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/spark_profiles?id=eq.${encodeURIComponent(user.id)}&select=display_name,approved`,
+      { headers }
+    );
+    const rows = profRes.ok ? await profRes.json() : [];
+    const profile = rows[0];
+    if (!profile || profile.approved !== true) {
+      res.status(403).json({ error: "Your teacher account isn't approved yet" });
+      return null;
+    }
+    return { id: user.id, name: text(profile.display_name, 80) };
+  } catch (err) {
+    console.error("❌ Supabase check failed:", err);
+    res.status(502).json({ error: "Couldn't check your account. Try again." });
+    return null;
+  }
+}
+
 // List live classes, newest first.
 app.get("/classes", (req, res) => {
   pruneStale();
@@ -88,7 +133,9 @@ app.get("/classes/:room", (req, res) => {
 });
 
 // Register a class when the teacher goes live. Returns the private endKey.
-app.post("/classes", (req, res) => {
+app.post("/classes", async (req, res) => {
+  const teacher = await approvedTeacher(req, res);
+  if (!teacher) return;
   pruneStale();
   const body = req.body || {};
   const room = text(body.room, 64);
@@ -103,12 +150,12 @@ app.post("/classes", (req, res) => {
     room,
     title: text(body.title, 120) || "Live Class",
     desc: text(body.desc, 500),
-    teacherName: text(body.teacherName, 80),
+    teacherName: teacher.name,
     classImage,
     startedAt: Date.now(),
   };
   const endKey = crypto.randomBytes(24).toString("hex");
-  liveClasses.set(room, { info, endKey, lastSeen: Date.now() });
+  liveClasses.set(room, { info, endKey, teacherId: teacher.id, lastSeen: Date.now() });
   res.status(201).json({ endKey });
 });
 
