@@ -134,7 +134,7 @@
 
 <div class="bg-glow"></div>
 
-<div class="nav" onclick="window.location.href='/'">
+<div class="nav" onclick="window.location.href='index.html'">
   ⚡ Spark
 </div>
 
@@ -179,7 +179,7 @@ for (var i = 0; i < liveClasses.length; i++) {
 
   card.onclick = (function(room) {
     return function() {
-      window.location.href = "/join.html?room=" + room;
+      window.location.href = "join.html?room=" + encodeURIComponent(room);
     };
   })(c.room);
 
