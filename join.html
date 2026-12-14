@@ -1,63 +1,64 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-  <title>Join Class</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Join a live class · Spark</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="stylesheet" href="spark.css" />
 </head>
+<body>
 
-<body style="background:#050505; color:white; text-align:center; font-family:sans-serif;">
+<header class="site-nav">
+  <a href="index.html" class="logo">⚡ Spark</a>
+  <nav class="nav-actions" aria-label="Main">
+    <a href="index.html">All classes</a>
+  </nav>
+</header>
 
-<h1>
-  ⚡ <span>Live Class</span>
-</h1>
-<div style="position:relative; display:inline-block;">
+<!-- Before joining: class info + name -->
+<main id="lobby" class="container narrow" style="max-width:460px; padding-top:5vh; padding-bottom:64px;">
+  <div class="card card-elevated">
+    <h1 id="className" class="card-title">Live Class</h1>
+    <p id="taughtBy" class="card-subtitle"></p>
 
-  <div style="
-    position:absolute;
-    inset:-10px;
-    background:radial-gradient(circle, rgba(63,208,182,0.25) 0%, transparent 70%);
-    filter:blur(0.01px);
-    z-index:0;
-  "></div>
+    <form id="nameForm" novalidate>
+      <div class="field">
+        <label class="label" for="nameInput">Your name</label>
+        <input id="nameInput" class="input" type="text" maxlength="40" placeholder="How should others see you?" autocomplete="name" required />
+      </div>
+      <button id="joinBtn" type="submit" class="btn btn-primary btn-block">Join class</button>
+      <p class="hint center" style="margin-top:12px;">You'll be asked to allow your camera and microphone.</p>
+    </form>
 
-  <p id="className" style="
-    position:relative;
-    z-index:1;
-    font-size:26px;
-    font-weight:600;
-    letter-spacing:-0.4px;
-    color:white;
-    margin:0;
-  ">
-  </p>
-<p id="taughtBy" style="
-  font-size:13px;
-  color:rgba(255,255,255,0.55);
-  margin-top:6px;
-">
-</p>
+    <p id="joinStatus" class="muted center" aria-live="polite" style="margin-top:16px;"></p>
+    <p id="ended" class="center" hidden style="margin-top:18px;"><a href="index.html" class="btn btn-secondary">Back to classes</a></p>
+  </div>
+</main>
 
-</div>
-
-<form id="nameForm" style="margin:32px auto 0; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; max-width:420px; padding:0 20px;">
-  <input id="nameInput" type="text" maxlength="40" placeholder="Your name" autocomplete="name" required style="
-    flex:1; min-width:180px; padding:12px 14px; border-radius:12px; font-size:15px;
-    border:1px solid rgba(255,255,255,0.15); background:#0b0b0b; color:#fff;
-  " />
-  <button type="submit" style="
-    padding:12px 20px; border:none; border-radius:12px; background:#3fd0b6;
-    color:#000; font-weight:600; font-size:15px; cursor:pointer;
-  ">Join class</button>
-</form>
-<p id="joinStatus" style="margin-top:16px; font-size:14px; color:rgba(255,255,255,0.6);"></p>
-
-<div id="video-container" style="
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:24px;
-  margin-top:40px;
-"></div>
+<!-- After joining: video + chat -->
+<main id="studio" class="studio" hidden>
+  <section aria-labelledby="studioTitle">
+    <div class="studio-head">
+      <div>
+        <h1 id="studioTitle">Live Class</h1>
+        <p id="studioTaughtBy" class="muted"></p>
+      </div>
+      <div class="studio-controls">
+        <span class="status status-live">Live</span>
+        <button id="leaveBtn" class="btn btn-secondary btn-sm" type="button">Leave</button>
+      </div>
+    </div>
+    <p id="studioNote" class="subtle" aria-live="polite" style="margin-bottom:12px;"></p>
+    <div id="video-container" class="stage">
+      <div class="stage-empty">
+        <span class="icon" aria-hidden="true">🎥</span>
+        <span>Waiting for video…</span>
+      </div>
+    </div>
+  </section>
+  <aside id="chat-slot" aria-label="Class chat"></aside>
+</main>
 
 <script src="./config.js"></script>
 <script src="./livekit-client.js"></script>
@@ -67,41 +68,62 @@
 let room;
 
 const container = document.getElementById("video-container");
+const lobby = document.getElementById("lobby");
+const studio = document.getElementById("studio");
 const classNameEl = document.getElementById("className");
-
-// 👉 get room from URL
-const params = new URLSearchParams(window.location.search);
-const roomName = params.get("room");
-
-// 🔥 show class name and teacher, from the backend's live class list
 const taughtByEl = document.getElementById("taughtBy");
-classNameEl.innerText = "Live Class";
-
-fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}`)
-  .then((res) => (res.ok ? res.json() : null))
-  .then((info) => {
-    if (!info) return;
-    classNameEl.innerText = info.title || "Live Class";
-    taughtByEl.innerText = info.teacherName ? "Taught by " + info.teacherName : "";
-  })
-  .catch(() => {});
-
-// 👤 Ask for a name before joining; remember it for next time.
 const nameForm = document.getElementById("nameForm");
 const nameInput = document.getElementById("nameInput");
+const joinBtn = document.getElementById("joinBtn");
 const joinStatus = document.getElementById("joinStatus");
+const studioNote = document.getElementById("studioNote");
+
+const roomName = new URLSearchParams(window.location.search).get("room");
+
+// Class name and teacher, from the backend's live class list.
+function showClassInfo(info) {
+  const title = info?.title || "Live Class";
+  const by = info?.teacherName ? "Taught by " + info.teacherName : "";
+  classNameEl.textContent = title;
+  taughtByEl.textContent = by;
+  document.getElementById("studioTitle").textContent = title;
+  document.getElementById("studioTaughtBy").textContent = by;
+  document.title = title + " · Spark";
+}
+if (roomName) {
+  fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((info) => info && showClassInfo(info))
+    .catch(() => {});
+}
+
+// Ask for a name before joining; remember it for next time.
 nameInput.value = localStorage.getItem("sparkName") || "";
 
+function showLobby(message, { form = true, ended = false } = {}) {
+  studio.hidden = true;
+  lobby.hidden = false;
+  nameForm.hidden = !form;
+  joinBtn.disabled = false;
+  joinBtn.textContent = "Join class";
+  joinStatus.textContent = message;
+  document.getElementById("ended").hidden = !ended;
+}
+
 if (!roomName) {
-  nameForm.style.display = "none";
-  joinStatus.innerText = "This link is missing its class. Ask your teacher for the full link.";
+  showLobby("This link is missing its class. Ask your teacher for the full link.", { form: false, ended: true });
 }
 
 nameForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const name = nameInput.value.trim();
-  if (!name) return;
-  nameForm.style.display = "none";
+  if (!name) {
+    nameInput.setAttribute("aria-invalid", "true");
+    joinStatus.textContent = "Enter your name to join.";
+    nameInput.focus();
+    return;
+  }
+  nameInput.removeAttribute("aria-invalid");
   joinRoom(name);
 });
 
@@ -109,21 +131,23 @@ let retryTimer = null;
 
 async function joinRoom(name) {
   clearTimeout(retryTimer);
+  joinBtn.disabled = true;
+  joinBtn.textContent = "Joining…";
+  joinStatus.textContent = "";
   try {
-    joinStatus.innerText = "Joining…";
     const res = await fetch(
       `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&name=${encodeURIComponent(name)}`
     );
     if (res.status === 404) {
       // Not live yet (or the teacher's page is re-listing it): keep checking.
-      joinStatus.innerText = "This class isn't live yet. We'll join as soon as it starts…";
+      joinBtn.textContent = "Waiting for class…";
+      joinStatus.textContent = "This class isn't live yet. You'll join as soon as it starts.";
       retryTimer = setTimeout(() => joinRoom(name), 10000);
       return;
     }
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      joinStatus.innerText = err.error || "Couldn't join. Try again.";
-      nameForm.style.display = "flex";
+      showLobby(err.error || "Couldn't join. Try again.");
       return;
     }
     localStorage.setItem("sparkName", name); // only names the server accepted
@@ -131,57 +155,57 @@ async function joinRoom(name) {
 
     const roomInstance = new LivekitClient.Room();
 
-    // 🎥 RECEIVE OTHERS. Listen before connecting: the teacher's camera is
+    // Receive others. Listen before connecting: the teacher's camera is
     // usually already live, and its track arrives during connect().
-    roomInstance.on("trackSubscribed", (track, publication, participant) => {
-      const el = track.attach();
-      if (track.kind === "video") styleVideo(el);
-      container.appendChild(el);
-      console.log("📺 Track from:", participant.identity);
+    roomInstance.on("trackSubscribed", (track) => {
+      container.appendChild(track.attach());
     });
     // Remove someone's video/audio when they leave or stop sharing.
     roomInstance.on("trackUnsubscribed", (track) => {
       track.detach().forEach((el) => el.remove());
     });
+    // The teacher leaving ends the class for students.
+    roomInstance.on("participantDisconnected", (participant) => {
+      if (participant.identity === "teacher") leave("The teacher ended the class. Thanks for joining!");
+    });
+    roomInstance.on("reconnecting", () => { studioNote.textContent = "Connection lost. Reconnecting…"; });
+    roomInstance.on("reconnected", () => { studioNote.textContent = ""; });
 
     await roomInstance.connect(data.url, data.token);
     room = roomInstance;
     SparkChat.attach(room);
 
-    joinStatus.innerText = "";
-    console.log("✅ Joined room");
+    lobby.hidden = true;
+    studio.hidden = false;
 
-    // 🎥 YOUR CAMERA
-    const tracks = await LivekitClient.createLocalTracks({
-      audio: true,
-      video: true
-    });
-
-    tracks.forEach(track => {
-      room.localParticipant.publishTrack(track);
-
-      // Show your own camera, but never play your own microphone (echo).
-      if (track.kind === "video") {
-        const el = track.attach();
-        styleVideo(el);
-        container.appendChild(el);
+    // Your camera and mic. If they're blocked, stay in the class and watch.
+    try {
+      const tracks = await LivekitClient.createLocalTracks({ audio: true, video: true });
+      for (const track of tracks) {
+        room.localParticipant.publishTrack(track);
+        // Show your own camera, but never play your own microphone (echo).
+        if (track.kind === "video") container.appendChild(track.attach());
       }
-    });
-
+    } catch (err) {
+      console.warn("Camera/mic unavailable:", err);
+      studioNote.textContent = "Your camera and mic are off (not allowed in this browser). You can still watch and chat.";
+    }
   } catch (err) {
     console.error("JOIN ERROR:", err);
-    joinStatus.innerText = "Couldn't join. Check your connection and try again.";
-    nameForm.style.display = "flex";
+    if (room) { room.disconnect(); room = null; }
+    showLobby("Couldn't join. Check your connection and try again.");
   }
 }
 
-function styleVideo(el) {
-  el.style.width = "900px";   // 🔥 bigger video
-  el.style.maxWidth = "100%";
-  el.style.borderRadius = "14px";
-  el.style.background = "black";
+function leave(message) {
+  clearTimeout(retryTimer);
+  if (room) { room.disconnect(); room = null; }
+  SparkChat.detach();
+  container.querySelectorAll("video, audio").forEach((el) => el.remove());
+  showLobby(message, { form: false, ended: true });
 }
 
+document.getElementById("leaveBtn").onclick = () => leave("You left the class.");
 </script>
 
 </body>

@@ -2,77 +2,54 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Go Live</title>
-
-  <style>
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #eaeaea;
-      background: radial-gradient(circle at 50% 20%, rgba(29,185,145,0.15), transparent 40%), #050505;
-      text-align: center;
-    }
-
-    .hero {
-      padding: 80px 20px;
-    }
-
-    h1 {
-      margin-bottom: 10px;
-    }
-
-    p {
-      color: rgba(255,255,255,0.6);
-    }
-
-    button {
-      padding: 14px 22px;
-      border-radius: 12px;
-      border: none;
-      background: #3fd0b6;
-      cursor: pointer;
-      margin: 10px;
-    }
-
-    #video-container {
-      margin-top: 30px;
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-
-    video {
-      width: 900px;
-      max-width: 100%;
-      border-radius: 16px;
-      background: black;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
-    }
-
-    #roomLink {
-      margin-top: 20px;
-      color: #3fd0b6;
-      word-break: break-all;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio · Spark</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="stylesheet" href="spark.css" />
 </head>
-
 <body>
 
-<div class="hero">
-  <h1 id="classTitle">Go Live</h1>
-  <p id="classDesc"></p>
+<header class="site-nav">
+  <a href="index.html" class="logo">⚡ Spark</a>
+  <nav class="nav-actions" aria-label="Account">
+    <span id="teachingAs" class="hide-sm"></span>
+    <a href="create.html" id="editLink">Edit class</a>
+    <button id="signOutBtn" class="btn btn-ghost btn-sm" type="button">Sign out</button>
+  </nav>
+</header>
 
-  <button id="startBtn">Start Class</button>
-  <button id="leaveBtn">End Class</button>
+<main class="studio">
+  <section aria-labelledby="classTitle">
+    <div class="studio-head">
+      <div>
+        <h1 id="classTitle">Live Class</h1>
+        <p id="classDesc" class="muted"></p>
+      </div>
+      <span id="statusPill" class="status" role="status">Ready</span>
+    </div>
 
-  <p id="status"></p>
-  <p id="roomLink"></p>
+    <div class="studio-controls">
+      <button id="startBtn" class="btn btn-primary" type="button" disabled>Start class</button>
+      <button id="leaveBtn" class="btn btn-danger" type="button" hidden>End class</button>
+      <span id="status" class="subtle" aria-live="polite"></span>
+    </div>
 
-  <div id="video-container"></div>
-</div>
+    <div id="invite" class="invite" hidden>
+      <label for="roomLink" class="visually-hidden">Student join link</label>
+      <input id="roomLink" class="input" type="text" readonly />
+      <button id="copyBtn" class="btn btn-secondary btn-sm" type="button">Copy link</button>
+    </div>
+
+    <div id="video-container" class="stage" style="margin-top:16px;">
+      <div class="stage-empty">
+        <span class="icon" aria-hidden="true">🎥</span>
+        <span id="stageHint">Your camera and students will appear here once you start.</span>
+      </div>
+    </div>
+  </section>
+
+  <aside id="chat-slot" aria-label="Class chat"></aside>
+</main>
 
 <script src="./config.js"></script>
 <script src="./supabase.js"></script>
@@ -88,23 +65,56 @@ const startBtn = document.getElementById("startBtn");
 const leaveBtn = document.getElementById("leaveBtn");
 const videoContainer = document.getElementById("video-container");
 const status = document.getElementById("status");
+const statusPill = document.getElementById("statusPill");
+const invite = document.getElementById("invite");
 const roomLinkEl = document.getElementById("roomLink");
+const copyBtn = document.getElementById("copyBtn");
 const classTitleEl = document.getElementById("classTitle");
 const classDescEl = document.getElementById("classDesc");
+const editLink = document.getElementById("editLink");
+
+// ready | connecting | live | ended
+function setState(state, message = "") {
+  const labels = { ready: "Ready", connecting: "Starting…", live: "Live", ended: "Ended" };
+  statusPill.textContent = labels[state];
+  statusPill.className = "status" + (state === "live" ? " status-live" : state === "connecting" ? " status-connecting" : "");
+  startBtn.hidden = state === "live";
+  startBtn.disabled = state === "connecting";
+  startBtn.textContent = state === "ended" ? "Start again" : "Start class";
+  leaveBtn.hidden = state !== "live";
+  invite.hidden = state !== "live";
+  editLink.hidden = state === "live" || state === "connecting";
+  status.textContent = message;
+}
+
+// Remove video/audio tiles but keep the empty-state message.
+function clearStage() {
+  videoContainer.querySelectorAll("video, audio").forEach((el) => el.remove());
+}
 
 // Teachers only: signed-out visitors go to login, unapproved see a notice.
-startBtn.disabled = true;
-SparkAuth.requireTeacher().then(() => { startBtn.disabled = false; });
+SparkAuth.requireTeacher().then(({ profile }) => {
+  document.getElementById("teachingAs").textContent = "Teaching as " + (profile.display_name || "Instructor");
+  startBtn.disabled = false;
+});
+document.getElementById("signOutBtn").onclick = () => SparkAuth.signOut();
 
-// 🔥 LOAD CLASS DATA FROM CREATE PAGE
+// Class details from the Create page.
 const classData = JSON.parse(localStorage.getItem("currentClass"));
+classTitleEl.textContent = classData?.title || "Live Class";
+classDescEl.textContent = classData?.desc || "";
+document.title = (classData?.title || "Studio") + " · Spark";
 
-if (classData) {
-  classTitleEl.innerText = classData.title;
-  classDescEl.innerText = classData.desc;
-} else {
-  classTitleEl.innerText = "Live Class";
-}
+copyBtn.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(roomLinkEl.value);
+  } catch {
+    roomLinkEl.select(); // fallback: let the teacher copy it by hand
+    document.execCommand && document.execCommand("copy");
+  }
+  copyBtn.textContent = "Copied!";
+  setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1800);
+};
 
 // ---- Live class listing (backend) ----
 // The class is listed on the backend so students on other devices see it.
@@ -179,17 +189,25 @@ function unlistClass() {
   endKey = null;
 }
 
+function endClass() {
+  if (room) {
+    room.disconnect();
+    room = null;
+  }
+  SparkChat.detach();
+  unlistClass();
+  clearStage();
+}
+
 // START CLASS
 startBtn.onclick = async () => {
   try {
-    startBtn.disabled = true;
+    setState("connecting", "Connecting your camera and listing your class…");
+    clearStage();
 
     roomName = "class-" + Date.now();
-
-    // show join link
     // Relative to this page, so it works on localhost and under a sub-path (GitHub Pages).
-    const joinLink = new URL(`join.html?room=${encodeURIComponent(roomName)}`, window.location.href).href;
-    roomLinkEl.innerText = joinLink;
+    roomLinkEl.value = new URL(`join.html?room=${encodeURIComponent(roomName)}`, window.location.href).href;
 
     // List the class first: its private endKey is what lets this page
     // get the teacher token, and students can only join listed classes.
@@ -228,35 +246,32 @@ startBtn.onclick = async () => {
       if (track.kind === "video") videoContainer.appendChild(track.attach());
     }
 
-    status.innerText = "🔴 LIVE";
-
+    setState("live", "Share the link below, or students can find you on the homepage.");
   } catch (err) {
     console.error("❌ Error:", err);
-    status.innerText = "Couldn't start class: " + err.message;
-    if (room) { room.disconnect(); room = null; }
-    SparkChat.detach();
-    unlistClass();
-    startBtn.disabled = false;
+    endClass();
+    const msg = /permission|NotAllowed/i.test(err.message || err.name)
+      ? "Spark needs your camera and microphone. Allow them in your browser and try again."
+      : "Couldn't start class: " + err.message;
+    setState("ready", msg);
   }
 };
 
 // END CLASS
 leaveBtn.onclick = () => {
-  if (room) {
-    room.disconnect();
-    room = null;
-  }
-  SparkChat.detach();
-  unlistClass();
-
-  videoContainer.innerHTML = "";
-  status.innerText = "";
-  roomLinkEl.innerText = "";
-  startBtn.disabled = false;
+  if (!confirm("End the class for everyone?")) return;
+  endClass();
+  setState("ended", "Class ended and removed from the homepage.");
 };
 
-// Closing the tab ends the listing too (heartbeats would expire it in 2 min anyway).
+// Warn before closing the tab mid-class; closing still ends the listing.
+window.addEventListener("beforeunload", (e) => {
+  if (room) { e.preventDefault(); e.returnValue = ""; }
+});
 window.addEventListener("pagehide", unlistClass);
+
+setState("ready");
+startBtn.disabled = true; // until sign-in is confirmed above
 </script>
 
 </body>

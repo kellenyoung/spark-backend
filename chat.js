@@ -37,20 +37,38 @@ window.SparkChat = (function () {
     @media (max-width: 600px) {
       #spark-chat { left: 10px; right: 10px; bottom: 10px; width: auto; height: 300px; }
     }
+    /* Docked: inside the page layout (pages with #chat-slot) instead of floating. */
+    #spark-chat.docked {
+      position: sticky; top: 20px; right: auto; bottom: auto; left: auto;
+      width: auto; height: min(560px, calc(100vh - 40px)); box-shadow: none;
+      background: rgba(255,255,255,0.04);
+    }
+    @media (max-width: 900px) {
+      #spark-chat.docked { position: static; height: 380px; }
+    }
   `;
   document.head.appendChild(style);
 
   const panel = document.createElement("div");
   panel.id = "spark-chat";
+  panel.setAttribute("aria-label", "Class chat");
+  panel.setAttribute("role", "region");
   panel.innerHTML = `
     <header>Class chat</header>
-    <div id="spark-chat-log"><p class="note">Chat opens when the class starts.</p></div>
+    <div id="spark-chat-log" role="log" aria-live="polite" aria-label="Chat messages"><p class="note">Chat opens when the class starts.</p></div>
     <form>
-      <input type="text" maxlength="${MAX_LEN}" placeholder="Say something…" disabled />
+      <input type="text" maxlength="${MAX_LEN}" placeholder="Say something…" aria-label="Chat message" disabled />
       <button type="submit" disabled>Send</button>
     </form>
   `;
-  document.body.appendChild(panel);
+  // Dock into the page's chat slot if it has one; otherwise float bottom-right.
+  const slot = document.getElementById("chat-slot");
+  if (slot) {
+    panel.classList.add("docked");
+    slot.appendChild(panel);
+  } else {
+    document.body.appendChild(panel);
+  }
 
   const log = panel.querySelector("#spark-chat-log");
   const form = panel.querySelector("form");

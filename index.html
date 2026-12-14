@@ -2,365 +2,126 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Spark</title>
-
-  <style>
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #eaeaea;
-      background: radial-gradient(
-        circle at 50% 20%,
-        rgba(29, 185, 145, 0.15),
-        transparent 40%
-      ), #050505;
-    }
-
-    /* NAV */
-    .nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 24px 40px;
-    }
-
-    .logo {
-      font-weight: 600;
-      font-size: 22px;
-      letter-spacing: -0.3px;
-      text-decoration: none;
-      color: white;
-    }
-
-    .nav-right {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-    }
-
-    .nav-link {
-      color: #aaa;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .cta {
-      background: #3fd0b6;
-      color: black;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      text-decoration: none;
-    }
-
-    /* HERO */
-    .hero {
-      text-align: center;
-      padding: 100px 20px 40px;
-    }
-
-    h1 {
-      font-size: 56px;
-      line-height: 1.1;
-      max-width: 750px;
-      margin: 0 auto;
-    }
-
-    .sub {
-      color: #aaa;
-      margin-top: 20px;
-    }
-
-    /* BUTTONS */
-    .actions {
-      margin-top: 30px;
-    }
-
-    button {
-      padding: 14px 22px;
-      border-radius: 12px;
-      border: none;
-      cursor: pointer;
-      margin: 6px;
-      font-size: 15px;
-    }
-
-    .primary {
-      background: #3fd0b6;
-      color: #000;
-    }
-
-    .secondary {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.2);
-      color: #fff;
-    }
-
-    /* CARDS */
-    .cards {
-      display: flex;
-      gap: 20px;
-      justify-content: center;
-      margin: 80px auto;
-      max-width: 1100px;
-      padding: 0 20px;
-    }
-
-    .card {
-      flex: 1;
-      padding: 20px;
-      border-radius: 16px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.06);
-      backdrop-filter: blur(10px);
-      text-align: left;
-    }
-
-    .card h3 {
-      margin: 0 0 8px;
-    }
-
-    .card p {
-      margin: 0;
-      color: #aaa;
-      font-size: 14px;
-    }
-
-    /* MOBILE */
-    @media (max-width: 900px) {
-      .cards {
-        flex-direction: column;
-      }
-
-      h1 {
-        font-size: 40px;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spark · Live wellness classes &amp; support groups</title>
+  <meta name="description" content="Join live sessions in mindfulness, movement, and personal growth with instructors and a community that grows together." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="stylesheet" href="spark.css" />
   <script src="./config.js"></script>
 </head>
-
 <body>
 
-  <!-- NAV -->
-  <div class="nav">
-    <a href="index.html" class="logo">⚡ Spark</a>
+<header class="site-nav">
+  <a href="index.html" class="logo">⚡ Spark</a>
+  <nav class="nav-actions" aria-label="Main">
+    <a href="founding-teacher.html" class="hide-sm">Teach on Spark</a>
+    <a href="login.html" class="btn btn-secondary btn-sm">Teacher log in</a>
+  </nav>
+</header>
 
-    <div class="nav-right">
-      <a href="login.html" style="
-        color:rgba(255,255,255,0.6);
-        font-size:14px;
-        font-weight:500;
-        text-decoration:none;
-        padding:9px 20px;
-        border-radius:50px;
-        border:1px solid rgba(255,255,255,0.12);
-        background:rgba(255,255,255,0.04);
-        transition:background 0.2s, color 0.2s;
-      " onmouseover="this.style.background='rgba(255,255,255,0.08)'; this.style.color='#fff'"
-         onmouseout="this.style.background='rgba(255,255,255,0.04)'; this.style.color='rgba(255,255,255,0.6)'">Log in</a>
-    </div>
-  </div>
-
-  <!-- HERO -->
-  <div style="position:relative; text-align:center; padding:90px 20px 80px;">
-
-  <!-- Glow background -->
-  <div style="
-    position:absolute;
-    inset:-200px;
-    z-index:0;
-    pointer-events:none;
-    background:
-      radial-gradient(600px 400px at 20% 10%, rgba(63,208,182,0.35), transparent 60%),
-      radial-gradient(500px 300px at 80% 20%, rgba(63,208,182,0.25), transparent 65%),
-      radial-gradient(700px 500px at 50% 80%, rgba(63,208,182,0.18), transparent 70%);
-    filter: blur(120px);
-    opacity: 0.9;
-  "></div>
-
-  <!-- Content -->
-  <div style="position:relative; z-index:1;">
-
-    <h1 style="
-      font-size:62px;
-      line-height:1.05;
-      font-weight:700;
-      letter-spacing:-1px;
-      max-width:1100px;
-      margin:0 auto 24px;
-    ">
-      <span style="white-space: nowrap;">
-        Wellness Classes & Support Groups
-      </span><br>
-      Built for Real Connection
-    </h1>
-
-    <p style="
-      font-size:20px;
-      font-weight:700;
-      color:rgba(255,255,255,0.7);
-      max-width:650px;
-      margin:0 auto 40px;
-      line-height:1.6;
-    ">
+<main>
+  <section class="hero">
+    <h1>Wellness Classes &amp; Support Groups Built for Real Connection</h1>
+    <p class="lead">
       Join live sessions in mindfulness, movement, and personal growth.
       Connect with instructors and a community that grows together.
     </p>
-
-    <div style="display:flex; gap:14px; justify-content:center; align-items:center;">
-      <button disabled style="
-        background:rgba(255,255,255,0.06);
-        color:rgba(255,255,255,0.4);
-        font-size:15px;
-        font-weight:500;
-        border:1px solid rgba(255,255,255,0.12);
-        padding:14px 26px;
-        border-radius:50px;
-        cursor:default;
-        letter-spacing:0.2px;
-      ">
-        Classes Coming Soon
-      </button>
-      <button onclick="window.location.href='founding-teacher.html'" style="
-        background:#3fd0b6;
-        color:#000;
-        font-size:15px;
-        font-weight:700;
-        border:none;
-        padding:14px 26px;
-        border-radius:50px;
-        cursor:pointer;
-        letter-spacing:0.2px;
-        box-shadow:0 0 24px rgba(63,208,182,0.35);
-        transition:box-shadow 0.2s, transform 0.2s;
-      " onmouseover="this.style.boxShadow='0 0 36px rgba(63,208,182,0.55)'; this.style.transform='translateY(-1px)'"
-         onmouseout="this.style.boxShadow='0 0 24px rgba(63,208,182,0.35)'; this.style.transform='translateY(0)'">
-        Teach a Class →
-      </button>
+    <div class="actions">
+      <a href="#live-section" class="btn btn-secondary">See classes</a>
+      <a href="founding-teacher.html" class="btn btn-primary">Teach a class →</a>
     </div>
+  </section>
 
-  </div>
-</div>
-
-<div id="live-section" style="margin-top:80px; text-align:center;">
-  <h2>Live Classes Coming Soon</h2>
-  <div id="live-container" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:20px; max-width:1200px; margin:32px auto; padding:0 20px;">
-
-    <div style="border-radius:16px; overflow:hidden; background:#111; border:1px solid rgba(255,255,255,0.06);">
-      <div style="position:relative; height:160px; opacity:0.6;">
-        <div style="height:100%; background-image:url('class1.jpg'); background-size:cover; background-position:center;"></div>
-        <div style="position:absolute; top:18px; right:-30px; background:#3fd0b6; color:#000; font-size:10px; font-weight:700; letter-spacing:0.5px; padding:5px 40px; transform:rotate(45deg);">Coming Soon</div>
-      </div>
-      <div style="padding:16px; text-align:left;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <h3 style="margin:0; font-size:16px; color:#fff;">Morning Yoga Flow</h3>
-          <button disabled style="background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600; cursor:not-allowed;">Join class</button>
+  <section id="live-section" class="section" aria-labelledby="live-heading">
+    <h2 id="live-heading" class="section-title">Live Classes Coming Soon</h2>
+    <div id="live-container" class="grid">
+      <div class="class-card is-soon">
+        <div class="class-thumb" style="background-image:url('class1.jpg')"><span class="badge">Coming soon</span></div>
+        <div class="class-body">
+          <h3 class="class-title">Morning Yoga Flow</h3>
+          <p class="class-meta">with Sarah M.</p>
         </div>
-        <div style="font-size:13px; color:rgba(255,255,255,0.5);">with Sarah M.</div>
       </div>
-    </div>
-
-    <div style="border-radius:16px; overflow:hidden; background:#111; border:1px solid rgba(255,255,255,0.06);">
-      <div style="position:relative; height:160px; opacity:0.6;">
-        <div style="height:100%; background-image:url('class2.jpg'); background-size:cover; background-position:center;"></div>
-        <div style="position:absolute; top:18px; right:-30px; background:#3fd0b6; color:#000; font-size:10px; font-weight:700; letter-spacing:0.5px; padding:5px 40px; transform:rotate(45deg);">Coming Soon</div>
-      </div>
-      <div style="padding:16px; text-align:left;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <h3 style="margin:0; font-size:16px; color:#fff;">Guided Meditation</h3>
-          <button disabled style="background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600; cursor:not-allowed;">Join class</button>
+      <div class="class-card is-soon">
+        <div class="class-thumb" style="background-image:url('class2.jpg')"><span class="badge">Coming soon</span></div>
+        <div class="class-body">
+          <h3 class="class-title">Guided Meditation</h3>
+          <p class="class-meta">with Dr. James K.</p>
         </div>
-        <div style="font-size:13px; color:rgba(255,255,255,0.5);">with Dr. James K.</div>
       </div>
-    </div>
-
-    <div style="border-radius:16px; overflow:hidden; background:#111; border:1px solid rgba(255,255,255,0.06);">
-      <div style="position:relative; height:160px; opacity:0.6;">
-        <div style="height:100%; background-image:url('class3.jpg'); background-size:cover; background-position:center;"></div>
-        <div style="position:absolute; top:18px; right:-30px; background:#3fd0b6; color:#000; font-size:10px; font-weight:700; letter-spacing:0.5px; padding:5px 40px; transform:rotate(45deg);">Coming Soon</div>
-      </div>
-      <div style="padding:16px; text-align:left;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <h3 style="margin:0; font-size:13px; white-space:nowrap; color:#fff;">Movement & Breathwork</h3>
-          <button disabled style="background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600; cursor:not-allowed; margin-left:8px; flex-shrink:0;">Join class</button>
+      <div class="class-card is-soon">
+        <div class="class-thumb" style="background-image:url('class3.jpg')"><span class="badge">Coming soon</span></div>
+        <div class="class-body">
+          <h3 class="class-title">Movement &amp; Breathwork</h3>
+          <p class="class-meta">with Alex T.</p>
         </div>
-        <div style="font-size:13px; color:rgba(255,255,255,0.5);">with Alex T.</div>
       </div>
-    </div>
-
-    <div style="border-radius:16px; overflow:hidden; background:#111; border:1px solid rgba(255,255,255,0.06);">
-      <div style="position:relative; height:160px; opacity:0.6;">
-        <div style="height:100%; background-image:url('class4.jpg'); background-size:cover; background-position:center;"></div>
-        <div style="position:absolute; top:18px; right:-30px; background:#3fd0b6; color:#000; font-size:10px; font-weight:700; letter-spacing:0.5px; padding:5px 40px; transform:rotate(45deg);">Coming Soon</div>
-      </div>
-      <div style="padding:16px; text-align:left;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <h3 style="margin:0; font-size:16px; color:#fff;">Stress & Recovery</h3>
-          <button disabled style="background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600; cursor:not-allowed;">Join class</button>
+      <div class="class-card is-soon">
+        <div class="class-thumb" style="background-image:url('class4.jpg')"><span class="badge">Coming soon</span></div>
+        <div class="class-body">
+          <h3 class="class-title">Stress &amp; Recovery</h3>
+          <p class="class-meta">with Maya R.</p>
         </div>
-        <div style="font-size:13px; color:rgba(255,255,255,0.5);">with Maya R.</div>
       </div>
     </div>
+  </section>
 
-  </div>
-</div>
-
-  <!-- CARDS -->
-  <div class="cards" style="margin-top:80px;">
-    <div class="card">
-      <h3>🧘‍♂️ Mind & Body</h3>
-      <p>Yoga, breathwork, meditation & more</p>
+  <section class="section" aria-label="Why Spark">
+    <div class="features">
+      <div class="card feature">
+        <h3>🧘 Mind &amp; Body</h3>
+        <p>Yoga, breathwork, meditation &amp; more</p>
+      </div>
+      <div class="card feature">
+        <h3>🏘️ Live Community</h3>
+        <p>Real-time interaction, not passive watching</p>
+      </div>
+      <div class="card feature">
+        <h3>📈 Guided Growth</h3>
+        <p>Learn directly from experienced instructors</p>
+      </div>
     </div>
+  </section>
+</main>
 
-    <div class="card">
-      <h3>🏘️ Live Community</h3>
-      <p>Real-time interaction, not passive watching</p>
-    </div>
-
-    <div class="card">
-      <h3>📈 Guided Growth</h3>
-      <p>Learn directly from experienced instructors</p>
-    </div>
-  </div>
+<footer class="site-footer">
+  <span>⚡ Spark</span>
+  <span><a href="founding-teacher.html">Teach on Spark</a> · <a href="login.html">Teacher log in</a></span>
+</footer>
 
 <script>
 // Live classes come from the backend, so every visitor sees the same list.
-// The sample cards in #live-container stay when nothing is live.
+// The sample "coming soon" cards stay when nothing is live.
 const liveContainer = document.getElementById("live-container");
+const liveHeading = document.getElementById("live-heading");
 const sampleCards = liveContainer.innerHTML;
-const sampleStyle = liveContainer.getAttribute("style");
-const liveHeading = document.querySelector("#live-section h2");
 const sampleHeading = liveHeading.textContent;
 
 function liveCard(liveClass) {
-  const card = document.createElement("div");
-  card.style.cssText = "border-radius:16px; overflow:hidden; cursor:pointer; background:#111;";
+  const card = document.createElement("a");
+  card.className = "class-card";
+  card.href = `join.html?room=${encodeURIComponent(liveClass.room)}`;
 
-  const image = document.createElement("div");
-  image.style.cssText = "height:160px; background-size:cover; background-position:center; background-color:#222;";
+  const thumb = document.createElement("div");
+  thumb.className = "class-thumb";
   // The backend only accepts base64 image data URLs, so this is safe inside url("").
-  if (liveClass.classImage) image.style.backgroundImage = `url("${liveClass.classImage}")`;
+  if (liveClass.classImage) thumb.style.backgroundImage = `url("${liveClass.classImage}")`;
+  const badge = document.createElement("span");
+  badge.className = "badge badge-live";
+  badge.textContent = "Live";
+  thumb.appendChild(badge);
 
   const body = document.createElement("div");
-  body.style.padding = "16px";
-  const row = document.createElement("div");
-  row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px;";
+  body.className = "class-body";
   const title = document.createElement("h3");
-  title.style.cssText = "margin:0; font-size:18px;";
-  title.textContent = liveClass.title; // textContent: titles come from other users
-  const badge = document.createElement("span");
-  badge.style.cssText = "font-size:12px; color:#3fd0b6; white-space:nowrap;";
-  badge.textContent = "🔴 LIVE";
-  row.append(title, badge);
-  const teacher = document.createElement("div");
-  teacher.style.cssText = "margin-top:10px; font-size:14px; color:rgba(255,255,255,0.7);";
-  teacher.textContent = liveClass.teacherName || "";
-  body.append(row, teacher);
+  title.className = "class-title";
+  title.textContent = liveClass.title; // textContent: titles come from teachers
+  const meta = document.createElement("p");
+  meta.className = "class-meta";
+  meta.textContent = liveClass.teacherName ? "with " + liveClass.teacherName : "Live now";
+  body.append(title, meta);
 
-  card.append(image, body);
-  card.onclick = () => { window.location.href = `join.html?room=${encodeURIComponent(liveClass.room)}`; };
+  card.append(thumb, body);
   return card;
 }
 
@@ -375,20 +136,15 @@ async function loadLiveClasses() {
   }
 
   if (!list.length) {
-    liveHeading.textContent = sampleHeading;
-    liveContainer.setAttribute("style", sampleStyle);
-    liveContainer.innerHTML = sampleCards;
+    if (liveHeading.textContent !== sampleHeading) {
+      liveHeading.textContent = sampleHeading;
+      liveContainer.innerHTML = sampleCards;
+    }
     return;
   }
 
   liveHeading.textContent = "Live Now";
-  liveContainer.innerHTML = "";
-  liveContainer.style.display = "grid";
-  liveContainer.style.gridTemplateColumns = "repeat(auto-fit, minmax(100px, 1fr))";
-  liveContainer.style.gap = "10px";
-  liveContainer.style.maxWidth = "600px";
-  liveContainer.style.margin = "40px auto";
-  list.forEach((c) => liveContainer.appendChild(liveCard(c)));
+  liveContainer.replaceChildren(...list.map(liveCard));
 }
 
 loadLiveClasses();
