@@ -39,7 +39,8 @@ window.SparkAuth = (function () {
   async function requireTeacher() {
     const s = await session();
     if (!s) {
-      const back = encodeURIComponent(location.pathname.replace(/^\//, "") + location.search);
+      // Just the page name, so it works under a sub-path (GitHub Pages).
+      const back = encodeURIComponent((location.pathname.split("/").pop() || "index.html") + location.search);
       location.replace("login.html?next=" + back);
       return new Promise(() => {}); // page is navigating away
     }

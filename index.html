@@ -148,7 +148,7 @@
     <a href="index.html" class="logo">⚡ Spark</a>
 
     <div class="nav-right">
-      <a href="/login.html" style="
+      <a href="login.html" style="
         color:rgba(255,255,255,0.6);
         font-size:14px;
         font-weight:500;
@@ -360,7 +360,7 @@ function liveCard(liveClass) {
   body.append(row, teacher);
 
   card.append(image, body);
-  card.onclick = () => { window.location.href = `/join.html?room=${encodeURIComponent(liveClass.room)}`; };
+  card.onclick = () => { window.location.href = `join.html?room=${encodeURIComponent(liveClass.room)}`; };
   return card;
 }
 

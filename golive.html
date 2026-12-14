@@ -187,7 +187,8 @@ startBtn.onclick = async () => {
     roomName = "class-" + Date.now();
 
     // show join link
-    const joinLink = `${window.location.origin}/join.html?room=${roomName}`;
+    // Relative to this page, so it works on localhost and under a sub-path (GitHub Pages).
+    const joinLink = new URL(`join.html?room=${encodeURIComponent(roomName)}`, window.location.href).href;
     roomLinkEl.innerText = joinLink;
 
     // List the class first: its private endKey is what lets this page
