@@ -12,8 +12,8 @@
 // Supabase project (teacher accounts). Both values are public by design:
 // the anon key only allows what the database's row-level security permits.
 // Find them in Supabase: Project Settings -> API.
-window.SUPABASE_URL = "SUPABASE_URL_HERE";
-window.SUPABASE_ANON_KEY = "SUPABASE_ANON_KEY_HERE";
+window.SUPABASE_URL = "https://vuumndcneevvqbhtbixu.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_TImgUvSNgK10m5gIqHoTQw_kUWsIJaC";
 
 // Wake the backend as soon as a page opens. Render's free tier sleeps when
 // idle and takes 10-20s to start, so this starts it before anyone clicks
