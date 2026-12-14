@@ -4,8 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Create a class · Spark</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <meta name="theme-color" content="#f7f2ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c4613a' d='M16 1c1.2 7.6 4.4 11.8 15 15-10.6 3.2-13.8 7.4-15 15-1.2-7.6-4.4-11.8-15-15C11.6 12.8 14.8 8.6 16 1z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="spark.css" />
+  <script src="./ui.js"></script>
   <script src="./config.js"></script>
   <script src="./supabase.js"></script>
   <script src="./auth.js"></script>
@@ -13,43 +18,71 @@
 <body>
 
 <header class="site-nav">
-  <a href="index.html" class="logo">⚡ Spark</a>
-  <nav class="nav-actions" aria-label="Account">
-    <span id="teachingAs" class="hide-sm"></span>
-    <button id="signOutBtn" class="btn btn-ghost btn-sm" type="button">Sign out</button>
-  </nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Spark</a>
+    <div class="nav-actions">
+      <span class="who hide-sm"><span class="avatar" id="avatar" aria-hidden="true"></span><span id="teachingAs"></span></span>
+      <button id="signOutBtn" class="btn btn-ghost btn-sm" type="button">Sign out</button>
+    </div>
+  </div>
 </header>
 
-<main class="container narrow" style="padding-top:3vh; padding-bottom:64px;">
-  <div class="card card-elevated">
-    <h1 class="card-title">Create a class</h1>
-    <p class="card-subtitle">Set up your class, then go live from the studio.</p>
+<main>
+  <div class="page-head">
+    <div class="progress" aria-label="Steps">
+      <span class="on">1 · Class details</span><span class="sep"></span><span>2 · Go live</span>
+    </div>
+    <h1>Create your class</h1>
+    <p>A name and a photo are all students need. You'll go live from the studio next.</p>
+  </div>
 
-    <form id="createForm" novalidate>
-      <div class="field">
-        <label class="label" for="title">Class name</label>
-        <input class="input" id="title" type="text" maxlength="120" placeholder="e.g. Morning Yoga Flow" required />
+  <div class="create-layout">
+    <div class="card card-elevated" style="padding:36px;">
+      <form id="createForm" novalidate>
+        <div class="field">
+          <label class="label" for="title">Class name</label>
+          <input class="input" id="title" type="text" maxlength="120" placeholder="e.g. Morning Yoga Flow" required />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label class="label" for="desc">Description <span class="optional">(optional)</span></label>
+            <span class="hint"><span id="descCount">0</span>/500</span>
+          </div>
+          <textarea class="textarea" id="desc" maxlength="500" placeholder="What will students do or feel? Any props they should grab?"></textarea>
+        </div>
+
+        <div class="field">
+          <span class="label" id="thumbLabel">Cover photo <span class="optional">(optional)</span></span>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="classImageUpload" accept="image/*" aria-labelledby="thumbLabel" />
+            <span id="dropzoneText"><span class="dz-icon" aria-hidden="true">＋</span><strong>Choose a photo</strong><br />Shown on the homepage while you're live</span>
+            <img id="classPreview" alt="" hidden />
+          </label>
+          <button id="removeImage" class="btn btn-ghost btn-sm" type="button" hidden style="justify-self:start;">Remove photo</button>
+        </div>
+
+        <p id="formError" class="form-error" role="alert"></p>
+        <button id="goLiveBtn" class="btn btn-primary btn-block btn-lg" type="submit">Continue to studio <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+    </div>
+
+    <aside aria-label="Preview">
+      <p class="preview-label">How students will see it</p>
+      <div class="class-card" style="box-shadow:var(--shadow);">
+        <div class="class-thumb no-image" id="pvThumb"><span class="badge badge-live">Live</span></div>
+        <div class="class-body">
+          <h3 class="class-title" id="pvTitle">Your class name</h3>
+          <p class="class-meta" id="pvTeacher"></p>
+          <span class="class-cta">Join now →</span>
+        </div>
       </div>
-
-      <div class="field">
-        <label class="label" for="desc">Description <span class="optional">(optional)</span></label>
-        <textarea class="textarea" id="desc" maxlength="500" placeholder="What will students do or learn?"></textarea>
-        <span class="hint"><span id="descCount">0</span>/500</span>
-      </div>
-
-      <div class="field">
-        <span class="label" id="thumbLabel">Thumbnail <span class="optional">(optional)</span></span>
-        <label class="dropzone" id="dropzone">
-          <input type="file" id="classImageUpload" accept="image/*" aria-labelledby="thumbLabel" />
-          <span id="dropzoneText"><strong>Choose an image</strong><br />Shown on the homepage while you're live</span>
-          <img id="classPreview" alt="" hidden />
-        </label>
-        <button id="removeImage" class="btn btn-ghost btn-sm" type="button" hidden style="justify-self:start;">Remove image</button>
-      </div>
-
-      <p id="formError" class="form-error" role="alert" style="margin:-4px 0 14px;"></p>
-      <button id="goLiveBtn" class="btn btn-primary btn-block" type="submit">Continue to studio →</button>
-    </form>
+      <ul class="checklist" style="margin-top:24px;">
+        <li>Find a quiet spot with good light</li>
+        <li>Check that your camera shows your whole practice</li>
+        <li>Students can chat with you during class</li>
+      </ul>
+    </aside>
   </div>
 </main>
 
@@ -59,6 +92,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const { profile } = await SparkAuth.requireTeacher();
   const accountName = profile.display_name || "Instructor";
   document.getElementById("teachingAs").textContent = "Teaching as " + accountName;
+  document.getElementById("avatar").textContent = accountName.trim().charAt(0).toUpperCase();
   document.getElementById("signOutBtn").onclick = () => SparkAuth.signOut();
 
   const form = document.getElementById("createForm");
@@ -71,12 +105,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   const preview = document.getElementById("classPreview");
   const removeBtn = document.getElementById("removeImage");
   const errorEl = document.getElementById("formError");
+  const pvThumb = document.getElementById("pvThumb");
+  const pvTitle = document.getElementById("pvTitle");
+  document.getElementById("pvTeacher").textContent = "with " + accountName;
 
   // Pre-fill from the last class, so going back from the studio keeps your work.
   const previous = JSON.parse(localStorage.getItem("currentClass") || "{}");
   titleInput.value = previous.title && previous.title !== "Live Class" ? previous.title : "";
   descInput.value = previous.desc || "";
   let classImageData = previous.classImage || "";
+
+  function updatePreview() {
+    pvTitle.textContent = titleInput.value.trim() || "Your class name";
+    pvThumb.querySelector("img")?.remove();
+    pvThumb.classList.toggle("no-image", !classImageData);
+    if (classImageData) {
+      const img = document.createElement("img");
+      img.src = classImageData;
+      img.alt = "";
+      pvThumb.prepend(img);
+    }
+  }
 
   function showImage(dataUrl) {
     classImageData = dataUrl;
@@ -85,6 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     dropzoneText.hidden = !!dataUrl;
     dropzone.classList.toggle("has-image", !!dataUrl);
     removeBtn.hidden = !dataUrl;
+    updatePreview();
   }
   showImage(classImageData);
 
@@ -109,6 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   titleInput.addEventListener("input", () => {
     titleInput.removeAttribute("aria-invalid");
     errorEl.textContent = "";
+    updatePreview();
   });
 
   form.addEventListener("submit", (e) => {
@@ -131,7 +182,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       localStorage.setItem("currentClass", JSON.stringify(classData));
     } catch {
-      errorEl.textContent = "That image is too large. Try a smaller one.";
+      errorEl.textContent = "That photo is too large. Try a smaller one.";
       return;
     }
 

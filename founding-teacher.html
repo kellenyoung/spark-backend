@@ -3,51 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Teach on Spark · Founding instructors</title>
-  <meta name="description" content="We're inviting a small group of founding instructors to lead the first live classes on Spark." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <title>Teach on Spark · Founding teachers</title>
+  <meta name="description" content="We're inviting a small group of founding teachers to lead the first live classes on Spark." />
+  <meta name="theme-color" content="#f7f2ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c4613a' d='M16 1c1.2 7.6 4.4 11.8 15 15-10.6 3.2-13.8 7.4-15 15-1.2-7.6-4.4-11.8-15-15C11.6 12.8 14.8 8.6 16 1z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="spark.css" />
+  <script src="./ui.js"></script>
 </head>
 <body>
 
 <header class="site-nav">
-  <a href="index.html" class="logo">⚡ Spark</a>
-  <nav class="nav-actions" aria-label="Main">
-    <a href="login.html" class="btn btn-secondary btn-sm">Teacher log in</a>
-  </nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Spark</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="index.html">Classes</a>
+      <a href="#perks">Why teach here</a>
+      <a href="#process">How it works</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-secondary btn-sm">Teacher log in</a>
+    </div>
+  </div>
 </header>
 
 <main>
   <section class="hero">
-    <h1>Share Your Spark. Build Real Connections.</h1>
-    <p class="lead">We’re inviting a small group of founding instructors to lead the first live classes on Spark.</p>
-    <div class="actions">
-      <button class="btn btn-primary" type="button" id="openApply">Apply as founding instructor</button>
+    <div>
+      <span class="eyebrow">Founding teachers · 5 to 10 spots</span>
+      <h1>Share your practice. <em>Live.</em></h1>
+      <p class="lead">
+        We're inviting a small group of founding teachers to lead the very first classes on Spark.
+        Teach from your browser, see your students, and build a community from day one.
+      </p>
+      <div class="actions">
+        <button class="btn btn-primary btn-lg" type="button" id="openApply">Apply to teach <span class="arrow" aria-hidden="true">→</span></button>
+        <a href="#process" class="btn btn-secondary btn-lg">How it works</a>
+      </div>
+      <div class="trust">
+        <span>No software to install</span>
+        <span>Takes 2 minutes to apply</span>
+      </div>
     </div>
-    <p class="subtle" style="margin-top:14px;">Limited to 5–10 instructors</p>
+
+    <div class="collage" aria-hidden="true">
+      <img class="c1" src="class3.jpg" alt="" />
+      <img class="c2" src="class1.jpg" alt="" />
+      <img class="c3" src="class2.jpg" alt="" />
+      <span class="float-chip live"><span class="dot-live"></span>Live · Your class here</span>
+    </div>
   </section>
 
-  <section class="section" aria-label="Why teach on Spark">
-    <div class="features">
-      <div class="card feature">
-        <h3>⚡ Founding Access</h3>
-        <p>Be one of the first 5–10 instructors on Spark</p>
+  <div class="band" id="perks">
+    <section class="section" aria-labelledby="perks-heading">
+      <div class="reveal">
+        <span class="eyebrow">Why teach on Spark</span>
+        <h2 id="perks-heading" class="section-title">Your class, your people, <em>in real time.</em></h2>
       </div>
-      <div class="card feature">
-        <h3>👥 Real Classes</h3>
-        <p>Small groups. Live interaction. No passive content</p>
+      <div class="features">
+        <div class="feature reveal">
+          <div class="f-icon" aria-hidden="true">✨</div>
+          <h3>Founding access</h3>
+          <p>Be one of the first 5 to 10 teachers, and help shape what Spark becomes.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="f-icon" aria-hidden="true">🫶</div>
+          <h3>Real classes</h3>
+          <p>Small groups and live interaction. You see your students and they can chat with you.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="f-icon" aria-hidden="true">🌱</div>
+          <h3>Early growth</h3>
+          <p>We'll help you fill your first sessions and grow a regular group.</p>
+        </div>
       </div>
-      <div class="card feature">
-        <h3>📈 Early Growth</h3>
-        <p>We help you fill your first sessions</p>
+    </section>
+  </div>
+
+  <section id="process" class="section" aria-labelledby="process-heading">
+    <div class="section-head center reveal">
+      <span class="eyebrow">How it works</span>
+      <h2 id="process-heading" class="section-title">From application to your first class</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <h3>Apply</h3>
+        <p>Tell us your name, what you teach and where we can see your work.</p>
       </div>
+      <div class="step reveal">
+        <h3>Get your account</h3>
+        <p>We'll reach out, say hello, and set up your teacher account.</p>
+      </div>
+      <div class="step reveal">
+        <h3>Go live</h3>
+        <p>Name your class, add a photo, and press Start. Students join from the homepage.</p>
+      </div>
+    </div>
+    <div class="actions center reveal" style="margin-top:44px;">
+      <button class="btn btn-dark btn-lg" type="button" id="openApply2">Apply to teach <span class="arrow" aria-hidden="true">→</span></button>
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <span>⚡ Spark</span>
-  <span><a href="index.html">Classes</a> · <a href="login.html">Teacher log in</a></span>
+  <div class="footer-inner">
+    <a href="index.html" class="logo">Spark</a>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="index.html">Classes</a>
+      <a href="login.html">Teacher log in</a>
+    </nav>
+  </div>
 </footer>
 
 <div id="applyModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="applyTitle">
@@ -56,9 +123,9 @@
 
     <!-- FORM STEP -->
     <div id="formStep">
-      <div class="icon-circle" aria-hidden="true">⚡</div>
+      <div class="icon-circle mark" aria-hidden="true"></div>
       <h2 id="applyTitle" class="card-title">Apply to teach</h2>
-      <p class="card-subtitle">Limited to 5–10 founding instructors</p>
+      <p class="card-subtitle">Founding spots are limited to 5 to 10 teachers.</p>
       <form id="applyForm" novalidate>
         <div class="field">
           <label class="label" for="name">Your name</label>
@@ -70,42 +137,44 @@
         </div>
         <div class="field">
           <label class="label" for="instagram">Instagram or website <span class="optional">(optional)</span></label>
-          <input class="input" id="instagram" type="text" placeholder="@handle or https://..." />
+          <input class="input" id="instagram" type="text" placeholder="@handle or https://…" />
         </div>
         <div class="field">
           <label class="label" for="teach">What do you teach? <span class="optional">(optional)</span></label>
-          <input class="input" id="teach" type="text" placeholder="e.g. Yoga, Breathwork, Meditation" />
+          <input class="input" id="teach" type="text" placeholder="e.g. Yoga, breathwork, meditation" />
         </div>
-        <p id="applyError" class="form-error" role="alert" style="margin:-4px 0 14px;"></p>
-        <button id="applyBtn" class="btn btn-primary btn-block" type="submit">Apply now →</button>
+        <p id="applyError" class="form-error" role="alert"></p>
+        <button id="applyBtn" class="btn btn-primary btn-block btn-lg" type="submit">Send application</button>
       </form>
     </div>
 
     <!-- SUCCESS STEP -->
     <div id="successStep" class="center" hidden>
-      <div class="icon-circle" aria-hidden="true">⚡</div>
-      <h2 class="card-title">You’re in</h2>
-      <p class="muted">We’ll reach out shortly with next steps for founding instructors.</p>
-      <button class="btn btn-secondary" type="button" id="doneBtn" style="margin-top:22px;">Done</button>
+      <div class="icon-circle" aria-hidden="true">🎉</div>
+      <h2 class="card-title">Application sent</h2>
+      <p class="muted">Thank you! We'll be in touch soon with next steps.</p>
+      <button class="btn btn-dark" type="button" id="doneBtn" style="margin-top:24px;">Done</button>
     </div>
   </div>
 </div>
 
 <script>
 const modal = document.getElementById("applyModal");
-const openBtn = document.getElementById("openApply");
+let opener = document.getElementById("openApply");
 const errorEl = document.getElementById("applyError");
 
-function openModal() {
+function openModal(e) {
+  if (e && e.currentTarget) opener = e.currentTarget;
   modal.classList.add("open");
   document.getElementById("name").focus();
 }
 function closeModal() {
   modal.classList.remove("open");
-  openBtn.focus();
+  opener.focus();
 }
 
-openBtn.onclick = openModal;
+document.getElementById("openApply").onclick = openModal;
+document.getElementById("openApply2").onclick = openModal;
 document.getElementById("closeApply").onclick = closeModal;
 document.getElementById("doneBtn").onclick = closeModal;
 modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
@@ -144,7 +213,7 @@ document.getElementById("applyForm").addEventListener("submit", async (e) => {
     errorEl.textContent = "Couldn't send your application. Check your connection and try again.";
   } finally {
     btn.disabled = false;
-    btn.textContent = "Apply now →";
+    btn.textContent = "Send application";
   }
 });
 </script>

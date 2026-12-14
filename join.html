@@ -4,35 +4,51 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Join a live class · Spark</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <meta name="theme-color" content="#f7f2ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c4613a' d='M16 1c1.2 7.6 4.4 11.8 15 15-10.6 3.2-13.8 7.4-15 15-1.2-7.6-4.4-11.8-15-15C11.6 12.8 14.8 8.6 16 1z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="spark.css" />
+  <script src="./ui.js"></script>
 </head>
 <body>
 
 <header class="site-nav">
-  <a href="index.html" class="logo">⚡ Spark</a>
-  <nav class="nav-actions" aria-label="Main">
-    <a href="index.html">All classes</a>
-  </nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Spark</a>
+    <div class="nav-actions">
+      <a href="index.html">All classes</a>
+    </div>
+  </div>
 </header>
 
 <!-- Before joining: class info + name -->
-<main id="lobby" class="container narrow" style="max-width:460px; padding-top:5vh; padding-bottom:64px;">
-  <div class="card card-elevated">
-    <h1 id="className" class="card-title">Live Class</h1>
-    <p id="taughtBy" class="card-subtitle"></p>
+<main id="lobby" class="split">
+  <div class="split-media">
+    <img id="lobbyImg" src="class2.jpg" alt="" />
+  </div>
 
-    <form id="nameForm" novalidate>
+  <div class="split-body">
+    <span id="lobbyEyebrow" class="eyebrow">Live class</span>
+    <h1 id="className" class="card-title" style="margin-top:14px;">Live Class</h1>
+    <p id="taughtBy" class="card-subtitle" style="margin-bottom:8px;"></p>
+    <p id="lobbyDesc" class="muted" style="margin-bottom:8px;"></p>
+
+    <form id="nameForm" novalidate style="margin-top:22px;">
       <div class="field">
-        <label class="label" for="nameInput">Your name</label>
-        <input id="nameInput" class="input" type="text" maxlength="40" placeholder="How should others see you?" autocomplete="name" required />
+        <label class="label" for="nameInput">Your first name</label>
+        <input id="nameInput" class="input" type="text" maxlength="40" placeholder="How the class will see you" autocomplete="given-name" required />
       </div>
-      <button id="joinBtn" type="submit" class="btn btn-primary btn-block">Join class</button>
-      <p class="hint center" style="margin-top:12px;">You'll be asked to allow your camera and microphone.</p>
+      <button id="joinBtn" type="submit" class="btn btn-primary btn-block btn-lg">Join class</button>
+      <ul class="checklist" style="margin-top:22px;">
+        <li>Your browser will ask to use your camera and mic</li>
+        <li>Rather not be seen? Say no and you can still watch and chat</li>
+      </ul>
     </form>
 
-    <p id="joinStatus" class="muted center" aria-live="polite" style="margin-top:16px;"></p>
-    <p id="ended" class="center" hidden style="margin-top:18px;"><a href="index.html" class="btn btn-secondary">Back to classes</a></p>
+    <p id="joinStatus" class="muted" aria-live="polite" style="margin-top:18px;"></p>
+    <p id="ended" hidden style="margin-top:20px;"><a href="index.html" class="btn btn-dark">Back to classes</a></p>
   </div>
 </main>
 
@@ -41,19 +57,21 @@
   <section aria-labelledby="studioTitle">
     <div class="studio-head">
       <div>
-        <h1 id="studioTitle">Live Class</h1>
+        <span class="eyebrow">You're in</span>
+        <h1 id="studioTitle" style="margin-top:10px;">Live Class</h1>
         <p id="studioTaughtBy" class="muted"></p>
       </div>
       <div class="studio-controls">
         <span class="status status-live">Live</span>
-        <button id="leaveBtn" class="btn btn-secondary btn-sm" type="button">Leave</button>
+        <button id="leaveBtn" class="btn btn-secondary btn-sm" type="button">Leave class</button>
       </div>
     </div>
-    <p id="studioNote" class="subtle" aria-live="polite" style="margin-bottom:12px;"></p>
+    <p id="studioNote" class="form-note" aria-live="polite" style="margin-bottom:12px;"></p>
     <div id="video-container" class="stage">
       <div class="stage-empty">
         <span class="icon" aria-hidden="true">🎥</span>
-        <span>Waiting for video…</span>
+        <strong>Connecting to your teacher</strong>
+        <span>Video will appear here in a moment.</span>
       </div>
     </div>
   </section>
@@ -88,6 +106,10 @@ function showClassInfo(info) {
   taughtByEl.textContent = by;
   document.getElementById("studioTitle").textContent = title;
   document.getElementById("studioTaughtBy").textContent = by;
+  document.getElementById("lobbyDesc").textContent = info?.desc || "";
+  if (info) document.getElementById("lobbyEyebrow").textContent = "Live now";
+  // The backend only accepts base64 image data URLs for class photos.
+  if (info?.classImage) document.getElementById("lobbyImg").src = info.classImage;
   document.title = title + " · Spark";
 }
 if (roomName) {
