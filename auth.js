@@ -47,20 +47,22 @@ window.SparkAuth = (function () {
     const p = await profile();
     if (!p || !p.approved) {
       document.body.innerHTML = `
-        <div style="max-width:460px;margin:120px auto;padding:0 24px;text-align:center;
-                    font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#eaeaea;">
-          <h2 style="margin-bottom:12px;">Your teacher account is pending approval</h2>
-          <p style="color:rgba(255,255,255,0.6);line-height:1.5;">
-            Thanks for signing up! You'll be able to create and teach classes once
-            the Spark team approves your account.
-          </p>
-          <p><a href="#" id="signOutLink" style="color:#3fd0b6;">Sign out</a></p>
-        </div>`;
-      document.body.style.background = "#050505";
-      document.getElementById("signOutLink").onclick = async (e) => {
-        e.preventDefault();
-        await signOut();
-      };
+        <header class="site-nav"><a href="index.html" class="logo">⚡ Spark</a></header>
+        <main class="container narrow" style="max-width:480px; padding-top:8vh;">
+          <div class="card card-elevated center">
+            <div class="icon-circle" aria-hidden="true">⏳</div>
+            <h1 class="card-title">Your teacher account is pending approval</h1>
+            <p class="muted" style="margin:8px 0 24px;">
+              Thanks for signing up! You'll be able to create and teach classes once
+              the Spark team approves your account.
+            </p>
+            <div class="actions">
+              <a href="index.html" class="btn btn-secondary">Back to Spark</a>
+              <button type="button" id="signOutLink" class="btn btn-ghost">Sign out</button>
+            </div>
+          </div>
+        </main>`;
+      document.getElementById("signOutLink").onclick = () => signOut();
       return new Promise(() => {}); // stop the page here
     }
     return { session: s, profile: p };
