@@ -15,8 +15,12 @@
 --      (copy it from the Users list), display_name = the name students see,
 --      approved = true.
 --   3. Send them the email and password yourself.
--- To reset a password: Authentication -> Users -> the user -> change password
--- (or delete and re-add them).
+-- To reset a password, don't use "Send password recovery" (that emails the
+-- teacher using the other app's template). Instead run in SQL Editor:
+--   update auth.users
+--     set encrypted_password = extensions.crypt('NEW-PASSWORD', extensions.gen_salt('bf'))
+--     where email = 'teacher@example.com';
+-- and send them the new password yourself.
 --
 -- Anyone else with an account in this project who signs in to Spark gets a
 -- pending Spark profile (approved = false) and cannot teach. To approve them,
