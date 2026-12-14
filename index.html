@@ -3,62 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Spark · Live wellness classes &amp; support groups</title>
-  <meta name="description" content="Join live sessions in mindfulness, movement, and personal growth with instructors and a community that grows together." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <title>Spark · Live wellness classes, together</title>
+  <meta name="description" content="Small, live classes in yoga, meditation, breathwork and movement. Join from anywhere, see your teacher, and practice together in real time." />
+  <meta name="theme-color" content="#f7f2ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c4613a' d='M16 1c1.2 7.6 4.4 11.8 15 15-10.6 3.2-13.8 7.4-15 15-1.2-7.6-4.4-11.8-15-15C11.6 12.8 14.8 8.6 16 1z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="spark.css" />
   <script src="./config.js"></script>
+  <script src="./ui.js"></script>
 </head>
 <body>
 
 <header class="site-nav">
-  <a href="index.html" class="logo">⚡ Spark</a>
-  <nav class="nav-actions" aria-label="Main">
-    <a href="founding-teacher.html" class="hide-sm">Teach on Spark</a>
-    <a href="login.html" class="btn btn-secondary btn-sm">Teacher log in</a>
-  </nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Spark</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#live-section">Classes</a>
+      <a href="#how">How it works</a>
+      <a href="founding-teacher.html">Teach on Spark</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-secondary btn-sm">Teacher log in</a>
+    </div>
+  </div>
 </header>
 
 <main>
   <section class="hero">
-    <h1>Wellness Classes &amp; Support Groups Built for Real Connection</h1>
-    <p class="lead">
-      Join live sessions in mindfulness, movement, and personal growth.
-      Connect with instructors and a community that grows together.
-    </p>
-    <div class="actions">
-      <a href="#live-section" class="btn btn-secondary">See classes</a>
-      <a href="founding-teacher.html" class="btn btn-primary">Teach a class →</a>
+    <div>
+      <span class="eyebrow">Live classes, small groups</span>
+      <h1>Move, breathe and rest <em>together.</em></h1>
+      <p class="lead">
+        Spark brings yoga, meditation, breathwork and movement classes to you live.
+        Real teachers, real people, in real time, from wherever you are.
+      </p>
+      <div class="actions">
+        <a href="#live-section" class="btn btn-primary btn-lg">Find a class <span class="arrow" aria-hidden="true">→</span></a>
+        <a href="founding-teacher.html" class="btn btn-secondary btn-lg">Teach on Spark</a>
+      </div>
+      <div class="trust">
+        <span>Free to join</span>
+        <span>Nothing to install</span>
+        <span>Camera optional</span>
+      </div>
+    </div>
+
+    <div class="collage" aria-hidden="true">
+      <img class="c1" src="class1.jpg" alt="" />
+      <img class="c2" src="class2.jpg" alt="" />
+      <img class="c3" src="class4.jpg" alt="" />
+      <span class="float-chip live"><span class="dot-live"></span>Live now · Breathwork</span>
+      <span class="float-chip chat"><b>Maya:</b> that felt amazing 🙏</span>
     </div>
   </section>
 
+  <div class="strip">
+    <div class="chips" aria-label="Class types">
+      <span class="chip">🧘 Yoga</span>
+      <span class="chip">🌬️ Breathwork</span>
+      <span class="chip">🕯️ Meditation</span>
+      <span class="chip">🤸 Mobility</span>
+      <span class="chip">💤 Sleep &amp; recovery</span>
+      <span class="chip">🤝 Support circles</span>
+    </div>
+  </div>
+
   <section id="live-section" class="section" aria-labelledby="live-heading">
-    <h2 id="live-heading" class="section-title">Live Classes Coming Soon</h2>
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow" id="live-eyebrow">Coming soon</span>
+        <h2 id="live-heading" class="section-title">The first classes are on their way</h2>
+        <p id="live-sub" class="section-sub">Our founding teachers are getting ready. Live classes appear here the moment they start.</p>
+      </div>
+    </div>
     <div id="live-container" class="grid">
-      <div class="class-card is-soon">
-        <div class="class-thumb" style="background-image:url('class1.jpg')"><span class="badge">Coming soon</span></div>
+      <div class="class-card">
+        <div class="class-thumb"><img src="class1.jpg" alt="" loading="lazy" /><span class="badge">Coming soon</span></div>
         <div class="class-body">
+          <span class="class-tag">Yoga</span>
           <h3 class="class-title">Morning Yoga Flow</h3>
           <p class="class-meta">with Sarah M.</p>
         </div>
       </div>
-      <div class="class-card is-soon">
-        <div class="class-thumb" style="background-image:url('class2.jpg')"><span class="badge">Coming soon</span></div>
+      <div class="class-card">
+        <div class="class-thumb"><img src="class2.jpg" alt="" loading="lazy" /><span class="badge">Coming soon</span></div>
         <div class="class-body">
+          <span class="class-tag">Meditation</span>
           <h3 class="class-title">Guided Meditation</h3>
           <p class="class-meta">with Dr. James K.</p>
         </div>
       </div>
-      <div class="class-card is-soon">
-        <div class="class-thumb" style="background-image:url('class3.jpg')"><span class="badge">Coming soon</span></div>
+      <div class="class-card">
+        <div class="class-thumb"><img src="class3.jpg" alt="" loading="lazy" /><span class="badge">Coming soon</span></div>
         <div class="class-body">
+          <span class="class-tag">Movement</span>
           <h3 class="class-title">Movement &amp; Breathwork</h3>
           <p class="class-meta">with Alex T.</p>
         </div>
       </div>
-      <div class="class-card is-soon">
-        <div class="class-thumb" style="background-image:url('class4.jpg')"><span class="badge">Coming soon</span></div>
+      <div class="class-card">
+        <div class="class-thumb"><img src="class4.jpg" alt="" loading="lazy" /><span class="badge">Coming soon</span></div>
         <div class="class-body">
+          <span class="class-tag">Recovery</span>
           <h3 class="class-title">Stress &amp; Recovery</h3>
           <p class="class-meta">with Maya R.</p>
         </div>
@@ -66,27 +114,79 @@
     </div>
   </section>
 
-  <section class="section" aria-label="Why Spark">
-    <div class="features">
-      <div class="card feature">
-        <h3>🧘 Mind &amp; Body</h3>
-        <p>Yoga, breathwork, meditation &amp; more</p>
+  <section id="how" class="section" style="padding-top:0;" aria-labelledby="how-heading">
+    <div class="section-head center reveal">
+      <span class="eyebrow">How it works</span>
+      <h2 id="how-heading" class="section-title">Three steps to your mat</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <h3>Pick a live class</h3>
+        <p>Classes appear on this page the moment a teacher goes live. Tap one that suits your mood.</p>
       </div>
-      <div class="card feature">
-        <h3>🏘️ Live Community</h3>
-        <p>Real-time interaction, not passive watching</p>
+      <div class="step reveal">
+        <h3>Say hello</h3>
+        <p>Enter your first name and you're in. No account, no app, no download.</p>
       </div>
-      <div class="card feature">
-        <h3>📈 Guided Growth</h3>
-        <p>Learn directly from experienced instructors</p>
+      <div class="step reveal">
+        <h3>Practice together</h3>
+        <p>See your teacher, follow along, and chat with the group as the class happens.</p>
       </div>
+    </div>
+  </section>
+
+  <div class="band">
+    <section class="section" aria-labelledby="why-heading">
+      <div class="reveal">
+        <span class="eyebrow">Why Spark</span>
+        <h2 id="why-heading" class="section-title">Not another video library. <em>A room full of people.</em></h2>
+        <p class="section-sub">Pre-recorded classes are easy to skip. A live class, with a teacher who sees you and a group that shows up, is what keeps you coming back.</p>
+      </div>
+      <div class="features">
+        <div class="feature reveal">
+          <div class="f-icon" aria-hidden="true">🌿</div>
+          <h3>Mind &amp; body</h3>
+          <p>Yoga, breathwork, meditation, mobility and recovery, all in one place.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="f-icon" aria-hidden="true">💬</div>
+          <h3>Live community</h3>
+          <p>Small groups and real-time chat. You're part of the class, not watching it.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="f-icon" aria-hidden="true">✨</div>
+          <h3>Real teachers</h3>
+          <p>Every teacher is approved by the Spark team before they lead a class.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" aria-labelledby="teach-heading">
+    <div class="cta-card reveal">
+      <div class="cta-copy">
+        <span class="eyebrow">For teachers</span>
+        <h2 id="teach-heading">Bring your class online, <em>live.</em></h2>
+        <p>We're inviting a small group of founding teachers to lead the first classes on Spark. Go live from your browser in a minute.</p>
+        <div class="actions">
+          <a href="founding-teacher.html" class="btn btn-dark">Become a founding teacher <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <img src="class3.jpg" alt="A teacher leading a small movement class" loading="lazy" />
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <span>⚡ Spark</span>
-  <span><a href="founding-teacher.html">Teach on Spark</a> · <a href="login.html">Teacher log in</a></span>
+  <div class="footer-inner">
+    <a href="index.html" class="logo">Spark</a>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#live-section">Classes</a>
+      <a href="#how">How it works</a>
+      <a href="founding-teacher.html">Teach on Spark</a>
+      <a href="login.html">Teacher log in</a>
+    </nav>
+  </div>
 </footer>
 
 <script>
@@ -94,8 +194,15 @@
 // The sample "coming soon" cards stay when nothing is live.
 const liveContainer = document.getElementById("live-container");
 const liveHeading = document.getElementById("live-heading");
-const sampleCards = liveContainer.innerHTML;
-const sampleHeading = liveHeading.textContent;
+const liveEyebrow = document.getElementById("live-eyebrow");
+const liveSub = document.getElementById("live-sub");
+const sample = {
+  cards: liveContainer.innerHTML,
+  heading: liveHeading.textContent,
+  eyebrow: liveEyebrow.textContent,
+  sub: liveSub.textContent,
+};
+let showingLive = false;
 
 function liveCard(liveClass) {
   const card = document.createElement("a");
@@ -104,8 +211,15 @@ function liveCard(liveClass) {
 
   const thumb = document.createElement("div");
   thumb.className = "class-thumb";
-  // The backend only accepts base64 image data URLs, so this is safe inside url("").
-  if (liveClass.classImage) thumb.style.backgroundImage = `url("${liveClass.classImage}")`;
+  // The backend only accepts base64 image data URLs.
+  if (liveClass.classImage) {
+    const img = document.createElement("img");
+    img.src = liveClass.classImage;
+    img.alt = "";
+    thumb.appendChild(img);
+  } else {
+    thumb.classList.add("no-image");
+  }
   const badge = document.createElement("span");
   badge.className = "badge badge-live";
   badge.textContent = "Live";
@@ -119,7 +233,10 @@ function liveCard(liveClass) {
   const meta = document.createElement("p");
   meta.className = "class-meta";
   meta.textContent = liveClass.teacherName ? "with " + liveClass.teacherName : "Live now";
-  body.append(title, meta);
+  const cta = document.createElement("span");
+  cta.className = "class-cta";
+  cta.textContent = "Join now →";
+  body.append(title, meta, cta);
 
   card.append(thumb, body);
   return card;
@@ -136,14 +253,20 @@ async function loadLiveClasses() {
   }
 
   if (!list.length) {
-    if (liveHeading.textContent !== sampleHeading) {
-      liveHeading.textContent = sampleHeading;
-      liveContainer.innerHTML = sampleCards;
+    if (showingLive) {
+      showingLive = false;
+      liveHeading.textContent = sample.heading;
+      liveEyebrow.textContent = sample.eyebrow;
+      liveSub.textContent = sample.sub;
+      liveContainer.innerHTML = sample.cards;
     }
     return;
   }
 
-  liveHeading.textContent = "Live Now";
+  showingLive = true;
+  liveEyebrow.textContent = "Happening now";
+  liveHeading.textContent = list.length === 1 ? "1 class is live" : `${list.length} classes are live`;
+  liveSub.textContent = "Jump in. You can join a class at any point.";
   liveContainer.replaceChildren(...list.map(liveCard));
 }
 

@@ -9,42 +9,51 @@ window.SparkChat = (function () {
   const style = document.createElement("style");
   style.textContent = `
     #spark-chat {
-      position: fixed; right: 20px; bottom: 20px; width: 320px; height: 420px;
-      display: flex; flex-direction: column; z-index: 1000;
-      background: rgba(18,18,18,0.95); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif; text-align: left;
+      position: fixed; right: 20px; bottom: 20px; width: 340px; height: 440px;
+      display: flex; flex-direction: column; z-index: 1000; overflow: hidden;
+      background: #fffcf7; border: 1px solid #e7dccb; color: #1f2b25;
+      border-radius: 24px; box-shadow: 0 2px 6px rgba(48,36,20,0.05), 0 18px 50px rgba(48,36,20,0.12);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; text-align: left;
     }
     #spark-chat header {
-      padding: 12px 16px; font-weight: 600; color: #fff;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 10px;
+      padding: 16px 20px; border-bottom: 1px solid #e7dccb;
+      font-family: "Fraunces", Georgia, serif; font-size: 20px; font-weight: 500;
     }
-    #spark-chat-log { flex: 1; overflow-y: auto; padding: 12px 16px; }
-    #spark-chat .msg { margin-bottom: 10px; font-size: 14px; line-height: 1.4; color: #eaeaea; word-wrap: break-word; }
-    #spark-chat .who { display: block; font-size: 12px; color: rgba(255,255,255,0.5); }
-    #spark-chat .msg.mine .who { color: #3fd0b6; }
-    #spark-chat .note { font-size: 13px; color: rgba(255,255,255,0.4); }
-    #spark-chat form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+    #spark-chat header::before { content: "💬"; font-size: 16px; }
+    #spark-chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    #spark-chat .msg {
+      max-width: 85%; align-self: flex-start; padding: 9px 13px; border-radius: 16px 16px 16px 6px;
+      background: #f3ece1; font-size: 14px; line-height: 1.4; word-wrap: break-word;
+    }
+    #spark-chat .who { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: #56625b; }
+    #spark-chat .msg.teacher .who { color: #2c4a3b; }
+    #spark-chat .msg.teacher { background: #e2ebe3; }
+    #spark-chat .msg.mine { align-self: flex-end; background: #c4613a; color: #fffaf4; border-radius: 16px 16px 6px 16px; }
+    #spark-chat .msg.mine .who { color: rgba(255,250,244,0.8); }
+    #spark-chat .note { margin: auto; max-width: 220px; text-align: center; font-size: 14px; color: #8b928c; }
+    #spark-chat form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #e7dccb; background: #fffcf7; }
     #spark-chat input {
-      flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; font-size: 14px;
-      border: 1px solid rgba(255,255,255,0.12); background: #0b0b0b; color: #fff;
+      flex: 1; min-width: 0; padding: 11px 16px; border-radius: 999px; font: 14px/1.3 inherit;
+      border: 1.5px solid #e7dccb; background: #fff; color: #1f2b25;
     }
+    #spark-chat input:focus { outline: none; border-color: #c4613a; box-shadow: 0 0 0 4px #f5e1d4; }
     #spark-chat button {
-      padding: 10px 14px; margin: 0; border: none; border-radius: 10px;
-      background: #3fd0b6; color: #000; font-weight: 600; cursor: pointer;
+      padding: 10px 18px; margin: 0; border: none; border-radius: 999px;
+      background: #2c4a3b; color: #fff; font: 600 14px/1 inherit; cursor: pointer;
     }
-    #spark-chat input:disabled, #spark-chat button:disabled { opacity: 0.4; cursor: default; }
+    #spark-chat button:hover:not(:disabled) { background: #3d6150; }
+    #spark-chat input:disabled, #spark-chat button:disabled { opacity: 0.5; cursor: default; }
     @media (max-width: 600px) {
       #spark-chat { left: 10px; right: 10px; bottom: 10px; width: auto; height: 300px; }
     }
     /* Docked: inside the page layout (pages with #chat-slot) instead of floating. */
     #spark-chat.docked {
-      position: sticky; top: 20px; right: auto; bottom: auto; left: auto;
-      width: auto; height: min(560px, calc(100vh - 40px)); box-shadow: none;
-      background: rgba(255,255,255,0.04);
+      position: sticky; top: 92px; right: auto; bottom: auto; left: auto;
+      width: auto; height: min(600px, calc(100vh - 120px));
     }
-    @media (max-width: 900px) {
-      #spark-chat.docked { position: static; height: 380px; }
+    @media (max-width: 960px) {
+      #spark-chat.docked { position: static; height: 400px; }
     }
   `;
   document.head.appendChild(style);
@@ -85,13 +94,14 @@ window.SparkChat = (function () {
 
   function add(who, text, mine) {
     const row = document.createElement("div");
-    row.className = "msg" + (mine ? " mine" : "");
+    row.className = "msg" + (mine ? " mine" : "") + (who === "Teacher" ? " teacher" : "");
     const name = document.createElement("span");
     name.className = "who";
     name.textContent = who;
     const body = document.createElement("span");
     body.textContent = text; // textContent, never innerHTML: messages are untrusted
     row.append(name, body);
+    log.querySelector(".note")?.remove();
     log.appendChild(row);
     log.scrollTop = log.scrollHeight;
   }
@@ -132,7 +142,7 @@ window.SparkChat = (function () {
   return {
     attach(r) {
       room = r;
-      log.innerHTML = "";
+      log.innerHTML = '<p class="note">You\'re connected. Say hello 👋</p>';
       room.on(LivekitClient.RoomEvent.DataReceived, onData);
       setEnabled(true);
       input.focus();

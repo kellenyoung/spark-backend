@@ -4,46 +4,61 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Studio · Spark</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <meta name="theme-color" content="#f7f2ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c4613a' d='M16 1c1.2 7.6 4.4 11.8 15 15-10.6 3.2-13.8 7.4-15 15-1.2-7.6-4.4-11.8-15-15C11.6 12.8 14.8 8.6 16 1z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="spark.css" />
+  <script src="./ui.js"></script>
 </head>
 <body>
 
 <header class="site-nav">
-  <a href="index.html" class="logo">⚡ Spark</a>
-  <nav class="nav-actions" aria-label="Account">
-    <span id="teachingAs" class="hide-sm"></span>
-    <a href="create.html" id="editLink">Edit class</a>
-    <button id="signOutBtn" class="btn btn-ghost btn-sm" type="button">Sign out</button>
-  </nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Spark</a>
+    <div class="nav-actions">
+      <span class="who hide-sm"><span class="avatar" id="avatar" aria-hidden="true"></span><span id="teachingAs"></span></span>
+      <a href="create.html" id="editLink">Edit class</a>
+      <button id="signOutBtn" class="btn btn-ghost btn-sm" type="button">Sign out</button>
+    </div>
+  </div>
 </header>
 
 <main class="studio">
   <section aria-labelledby="classTitle">
     <div class="studio-head">
       <div>
-        <h1 id="classTitle">Live Class</h1>
+        <span class="eyebrow">Your studio</span>
+        <h1 id="classTitle" style="margin-top:10px;">Live Class</h1>
         <p id="classDesc" class="muted"></p>
       </div>
       <span id="statusPill" class="status" role="status">Ready</span>
     </div>
 
-    <div class="studio-controls">
-      <button id="startBtn" class="btn btn-primary" type="button" disabled>Start class</button>
-      <button id="leaveBtn" class="btn btn-danger" type="button" hidden>End class</button>
-      <span id="status" class="subtle" aria-live="polite"></span>
-    </div>
-
-    <div id="invite" class="invite" hidden>
-      <label for="roomLink" class="visually-hidden">Student join link</label>
-      <input id="roomLink" class="input" type="text" readonly />
-      <button id="copyBtn" class="btn btn-secondary btn-sm" type="button">Copy link</button>
-    </div>
-
-    <div id="video-container" class="stage" style="margin-top:16px;">
+    <div id="video-container" class="stage">
       <div class="stage-empty">
         <span class="icon" aria-hidden="true">🎥</span>
-        <span id="stageHint">Your camera and students will appear here once you start.</span>
+        <strong>Ready when you are</strong>
+        <span id="stageHint">Your camera and your students will appear here once you start.</span>
+      </div>
+    </div>
+
+    <div class="studio-bar">
+      <span id="status" class="muted" aria-live="polite"></span>
+      <div class="studio-controls">
+        <button id="startBtn" class="btn btn-primary btn-lg" type="button" disabled>Start class</button>
+        <button id="leaveBtn" class="btn btn-danger" type="button" hidden>End class</button>
+      </div>
+    </div>
+
+    <div id="invite" class="panel invite-panel" hidden>
+      <h2>Invite students</h2>
+      <p class="muted" style="font-size:14px;">Your class is on the Spark homepage. You can also send this link directly.</p>
+      <div class="invite">
+        <label for="roomLink" class="visually-hidden">Student join link</label>
+        <input id="roomLink" class="input" type="text" readonly />
+        <button id="copyBtn" class="btn btn-dark btn-sm" type="button">Copy link</button>
       </div>
     </div>
   </section>
@@ -94,7 +109,9 @@ function clearStage() {
 
 // Teachers only: signed-out visitors go to login, unapproved see a notice.
 SparkAuth.requireTeacher().then(({ profile }) => {
-  document.getElementById("teachingAs").textContent = "Teaching as " + (profile.display_name || "Instructor");
+  const accountName = profile.display_name || "Instructor";
+  document.getElementById("teachingAs").textContent = "Teaching as " + accountName;
+  document.getElementById("avatar").textContent = accountName.trim().charAt(0).toUpperCase();
   startBtn.disabled = false;
 });
 document.getElementById("signOutBtn").onclick = () => SparkAuth.signOut();
@@ -246,7 +263,7 @@ startBtn.onclick = async () => {
       if (track.kind === "video") videoContainer.appendChild(track.attach());
     }
 
-    setState("live", "Share the link below, or students can find you on the homepage.");
+    setState("live", "You're live. Students can find you on the homepage.");
   } catch (err) {
     console.error("❌ Error:", err);
     endClass();

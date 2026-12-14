@@ -47,19 +47,19 @@ window.SparkAuth = (function () {
     const p = await profile();
     if (!p || !p.approved) {
       document.body.innerHTML = `
-        <header class="site-nav"><a href="index.html" class="logo">⚡ Spark</a></header>
-        <main class="container narrow" style="max-width:480px; padding-top:8vh;">
+        <header class="site-nav"><div class="nav-inner">
+          <a href="index.html" class="logo">Spark</a>
+          <div class="nav-actions"><button type="button" id="signOutLink" class="btn btn-ghost btn-sm">Sign out</button></div>
+        </div></header>
+        <main class="container" style="max-width:520px; padding-top:8vh; padding-bottom:64px;">
           <div class="card card-elevated center">
-            <div class="icon-circle" aria-hidden="true">⏳</div>
-            <h1 class="card-title">Your teacher account is pending approval</h1>
-            <p class="muted" style="margin:8px 0 24px;">
-              Thanks for signing up! You'll be able to create and teach classes once
-              the Spark team approves your account.
+            <div class="icon-circle" aria-hidden="true">🌱</div>
+            <h1 class="card-title">You're on the list</h1>
+            <p class="muted" style="margin:10px 0 28px;">
+              Your teacher account is waiting for approval. Once the Spark team
+              approves it, you can create and teach classes from here.
             </p>
-            <div class="actions">
-              <a href="index.html" class="btn btn-secondary">Back to Spark</a>
-              <button type="button" id="signOutLink" class="btn btn-ghost">Sign out</button>
-            </div>
+            <a href="index.html" class="btn btn-dark">Back to Spark</a>
           </div>
         </main>`;
       document.getElementById("signOutLink").onclick = () => signOut();

@@ -4,22 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Teacher log in · Spark</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <meta name="theme-color" content="#f7f2ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c4613a' d='M16 1c1.2 7.6 4.4 11.8 15 15-10.6 3.2-13.8 7.4-15 15-1.2-7.6-4.4-11.8-15-15C11.6 12.8 14.8 8.6 16 1z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="spark.css" />
+  <script src="./ui.js"></script>
 </head>
 <body>
 
 <header class="site-nav">
-  <a href="index.html" class="logo">⚡ Spark</a>
-  <nav class="nav-actions" aria-label="Main">
-    <a href="founding-teacher.html">Teach on Spark</a>
-  </nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Spark</a>
+    <div class="nav-actions">
+      <a href="index.html" class="hide-sm">Classes</a>
+      <a href="founding-teacher.html">Teach on Spark</a>
+    </div>
+  </div>
 </header>
 
-<main class="container narrow" style="max-width:440px; padding-top:6vh; padding-bottom:64px;">
-  <div class="card card-elevated">
-    <h1 class="card-title">Welcome back</h1>
-    <p class="card-subtitle">Sign in to your teacher account</p>
+<main class="split">
+  <div class="split-media">
+    <img src="class4.jpg" alt="" />
+    <div class="split-quote">
+      <p>Teach from your studio. Your students join from theirs.</p>
+      <span>Live classes, straight from your browser</span>
+    </div>
+  </div>
+
+  <div class="split-body">
+    <span class="eyebrow">For teachers</span>
+    <h1 class="card-title" style="margin-top:14px;">Welcome back</h1>
+    <p class="card-subtitle">Sign in to set up a class and go live.</p>
 
     <form id="authForm" novalidate>
       <div class="field">
@@ -28,16 +45,15 @@
       </div>
       <div class="field">
         <label class="label" for="password">Password</label>
-        <input class="input" id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Your password" required />
       </div>
-      <p id="error" class="form-error" role="alert" style="margin:-4px 0 14px;"></p>
-      <button id="submitBtn" class="btn btn-primary btn-block" type="submit">Sign in</button>
+      <p id="error" class="form-error" role="alert"></p>
+      <button id="submitBtn" class="btn btn-primary btn-block btn-lg" type="submit">Sign in</button>
     </form>
 
-    <div class="subtle center" style="margin-top:28px; line-height:1.7;">
-      <p>Teacher accounts are set up by the Spark team.</p>
-      <p>Want to teach? <a href="founding-teacher.html">Apply to be a founding teacher</a></p>
-      <p>Forgot your password? Contact the Spark team.</p>
+    <div class="help-list">
+      <p>New here? <a href="founding-teacher.html">Apply to be a founding teacher</a>. Teacher accounts are set up by the Spark team.</p>
+      <p>Forgot your password? Contact the Spark team and we'll reset it.</p>
     </div>
   </div>
 </main>
