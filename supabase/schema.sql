@@ -5,8 +5,22 @@
 -- profile is created by the Spark pages the first time someone signs in to
 -- Spark. Sign-ups for the other app are not affected.
 --
--- Every Spark profile starts with approved = false. To approve a teacher,
--- open Table Editor -> spark_profiles and tick "approved" on their row.
+-- Interim setup: the Spark pages never send email (sign-up and password
+-- reset are off), because email templates are shared with the other app.
+--
+-- To add a teacher:
+--   1. Authentication -> Users -> Add user -> Create new user: their email,
+--      a starting password, and tick "Auto Confirm User" (sends no email).
+--   2. Table Editor -> spark_profiles -> Insert row: id = the new user's UID
+--      (copy it from the Users list), display_name = the name students see,
+--      approved = true.
+--   3. Send them the email and password yourself.
+-- To reset a password: Authentication -> Users -> the user -> change password
+-- (or delete and re-add them).
+--
+-- Anyone else with an account in this project who signs in to Spark gets a
+-- pending Spark profile (approved = false) and cannot teach. To approve them,
+-- tick "approved" on their row in spark_profiles.
 -- Teachers can create and read their own profile and change their display
 -- name, but they cannot approve themselves.
 
