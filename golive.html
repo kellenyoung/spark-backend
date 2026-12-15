@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202612150930" />
-  <script src="./ui.js?v=202612150930"></script>
+  <link rel="stylesheet" href="spark.css?v=202612151000" />
+  <script src="./ui.js?v=202612151000"></script>
 </head>
 <body>
 
@@ -33,7 +33,10 @@
         <h1 id="classTitle" style="margin-top:10px;">Live Class</h1>
         <p id="classDesc" class="muted"></p>
       </div>
-      <span id="statusPill" class="status" role="status">Ready</span>
+      <div class="studio-controls">
+        <span id="viewerCount" class="status" aria-live="polite" hidden></span>
+        <span id="statusPill" class="status" role="status">Ready</span>
+      </div>
     </div>
 
     <div id="video-container" class="stage">
@@ -66,11 +69,11 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202612150930"></script>
+<script src="./config.js?v=202612151000"></script>
 <script src="./supabase.js"></script>
-<script src="./auth.js?v=202612150930"></script>
+<script src="./auth.js?v=202612151000"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202612150930"></script>
+<script src="./chat.js?v=202612151000"></script>
 
 <script>
 let room;
@@ -87,6 +90,15 @@ const copyBtn = document.getElementById("copyBtn");
 const classTitleEl = document.getElementById("classTitle");
 const classDescEl = document.getElementById("classDesc");
 const editLink = document.getElementById("editLink");
+const viewerCount = document.getElementById("viewerCount");
+
+// How many students are in the room (everyone except the teacher).
+function updateViewers() {
+  if (!room) { viewerCount.hidden = true; return; }
+  const n = room.participants.size;
+  viewerCount.textContent = n === 1 ? "👥 1 student" : `👥 ${n} students`;
+  viewerCount.hidden = false;
+}
 
 // ready | connecting | live | ended
 function setState(state, message = "") {
@@ -214,6 +226,7 @@ function endClass() {
   SparkChat.detach();
   unlistClass();
   clearStage();
+  updateViewers();
 }
 
 // START CLASS
@@ -228,7 +241,16 @@ startBtn.onclick = async () => {
 
     // List the class first: its private endKey is what lets this page
     // get the teacher token, and students can only join listed classes.
-    await registerClass();
+    // If the backend was asleep, say so instead of looking stuck.
+    const slow = setTimeout(() => {
+      status.textContent = "Waking up the Spark server. The first class after a quiet spell can take up to a minute…";
+    }, 4000);
+    try {
+      await registerClass();
+    } finally {
+      clearTimeout(slow);
+    }
+    status.textContent = "Connecting your camera…";
     heartbeatTimer = setInterval(heartbeat, 30000);
 
     const res = await fetch(
@@ -248,8 +270,12 @@ startBtn.onclick = async () => {
       track.detach().forEach((el) => el.remove());
     });
 
+    roomInstance.on("participantConnected", updateViewers);
+    roomInstance.on("participantDisconnected", updateViewers);
+
     await roomInstance.connect(data.url, data.token);
     room = roomInstance;
+    updateViewers();
     SparkChat.attach(room);
 
     const tracks = await LivekitClient.createLocalTracks({
