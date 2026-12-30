@@ -19,9 +19,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202612200900" />
-  <script src="./config.js?v=202612200900"></script>
-  <script src="./ui.js?v=202612200900"></script>
+  <link rel="stylesheet" href="spark.css?v=202612301200" />
+  <script src="./config.js?v=202612301200"></script>
+  <script src="./ui.js?v=202612301200"></script>
 </head>
 <body>
 
@@ -43,7 +43,7 @@
   <aside class="rail" aria-label="Channels">
     <h2><span aria-hidden="true">●</span> Live channels</h2>
     <ul class="rail-list" id="railLive" hidden></ul>
-    <p class="rail-empty" id="railEmpty">Spark opens February 1. Teachers show up here the moment they go live.</p>
+    <p class="rail-empty" id="railEmpty">Spark is opening soon. Teachers show up here the moment they go live.</p>
 
     <h2><span aria-hidden="true">✦</span> Browse</h2>
     <ul class="rail-list" id="railCats">
@@ -81,23 +81,6 @@
         <div class="chat-feed" id="chatFeed" aria-hidden="true"></div>
         <ul class="live-list" id="liveList" hidden></ul>
         <div class="fake-input" id="fakeInput" aria-hidden="true">Join a class to chat</div>
-      </div>
-    </section>
-
-    <section class="launch" id="launch" aria-labelledby="launch-title">
-      <div>
-        <span class="kicker">Live wellness classes · Opening week</span>
-        <h2 id="launch-title">Spark opens February 1</h2>
-      </div>
-      <div class="countdown" id="countdown" aria-label="Time until launch">
-        <div><b id="cdD">--</b><span>days</span></div>
-        <div><b id="cdH">--</b><span>hours</span></div>
-        <div><b id="cdM">--</b><span>mins</span></div>
-        <div><b id="cdS">--</b><span>secs</span></div>
-      </div>
-      <div class="launch-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="calBtn">Add to calendar</button>
-        <a href="founding-teacher.html" class="btn btn-ghost btn-sm">Teach opening week</a>
       </div>
     </section>
 
@@ -238,44 +221,6 @@ function startPreviewChat() {
 }
 function stopPreviewChat() { clearInterval(chatTimer); chatTimer = null; }
 startPreviewChat();
-
-/* ---- Launch countdown and calendar -------------------------------------- */
-const LAUNCH = new Date(2027, 1, 1, 0, 0, 0); // February 1, 2027, visitor's local time
-function tick() {
-  let ms = LAUNCH - Date.now();
-  if (ms <= 0) {
-    $("countdown").hidden = true;
-    $("launch-title").textContent = "Spark is open";
-    return false;
-  }
-  const d = Math.floor(ms / 864e5); ms -= d * 864e5;
-  const h = Math.floor(ms / 36e5); ms -= h * 36e5;
-  const m = Math.floor(ms / 6e4); ms -= m * 6e4;
-  const s = Math.floor(ms / 1e3);
-  $("cdD").textContent = d;
-  $("cdH").textContent = String(h).padStart(2, "0");
-  $("cdM").textContent = String(m).padStart(2, "0");
-  $("cdS").textContent = String(s).padStart(2, "0");
-  return true;
-}
-if (tick()) { const t = setInterval(() => { if (!tick()) clearInterval(t); }, 1000); }
-
-$("calBtn").addEventListener("click", () => {
-  const site = new URL("index.html", location.href).href;
-  const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Spark//Launch//EN", "BEGIN:VEVENT",
-    "UID:spark-launch-20270201@spark", "DTSTAMP:20261220T000000Z",
-    "DTSTART;VALUE=DATE:20270201", "DTEND;VALUE=DATE:20270202",
-    "SUMMARY:Spark opens: live wellness classes",
-    "DESCRIPTION:Opening week of live yoga\\, meditation\\, sound and breathwork classes. " + site,
-    "URL:" + site, "END:VEVENT", "END:VCALENDAR",
-  ].join("\r\n");
-  const a = el("a");
-  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-  a.download = "spark-opening-week.ics";
-  document.body.append(a); a.click(); a.remove();
-  $("calBtn").textContent = "Added ✓";
-});
 
 /* ---- Filters: category tiles, rail and search ---------------------------- */
 let activeCat = null;

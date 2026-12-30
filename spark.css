@@ -653,29 +653,6 @@ button.rail-item[aria-pressed="true"] { background: rgba(255, 255, 255, 0.22); }
   .player-top .ptag.soft { display: none; }
 }
 
-/* Launch countdown */
-.launch {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px;
-  padding: 18px 22px; border-radius: 20px; color: #fff;
-  background: linear-gradient(100deg, #1f6670 0%, #2f8793 60%, #3e9aa3 100%);
-}
-.launch .kicker { font-size: 12px; }
-.launch h2 { color: #fff; font-size: clamp(20px, 2.2vw, 26px); margin-top: 2px; }
-.countdown { display: flex; gap: 8px; }
-.countdown div { min-width: 64px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.14); text-align: center; line-height: 1.1; }
-.countdown b { display: block; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.countdown span { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); }
-.launch-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.launch .btn-ghost { color: #fff; border-color: rgba(255, 255, 255, 0.45); }
-.launch .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
-@media (max-width: 600px) {
-  .countdown { width: 100%; }
-  .countdown div { flex: 1; min-width: 0; }
-  .launch-actions { width: 100%; }
-  .launch-actions .btn { flex: 1; }
-}
-
-
 /* Category tiles */
 .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .cat {
