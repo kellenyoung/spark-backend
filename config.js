@@ -1,5 +1,11 @@
 // Site-wide settings. Every page that talks to the backend loads this file.
 
+// Browsers only allow the camera and microphone on https pages, so send
+// anyone who arrives on plain http to the https address.
+if (location.protocol === "http:" && !["localhost", "127.0.0.1"].includes(location.hostname)) {
+  location.replace("https://" + location.host + location.pathname + location.search + location.hash);
+}
+
 // Where the Spark backend lives. Running the site locally (localhost) uses
 // the local backend from `npm start`; anywhere else uses Render.
 (function () {
