@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202612301200" />
-  <script src="./ui.js?v=202612301200"></script>
-  <script src="./config.js?v=202612301200"></script>
+  <link rel="stylesheet" href="spark.css?v=202612311500" />
+  <script src="./ui.js?v=202612311500"></script>
+  <script src="./config.js?v=202612311500"></script>
   <script src="./supabase.js"></script>
-  <script src="./auth.js?v=202612301200"></script>
+  <script src="./auth.js?v=202612311500"></script>
 </head>
 <body>
 
@@ -39,6 +39,12 @@
   <div class="create-layout">
     <div class="card card-elevated" style="padding:36px;">
       <form id="createForm" novalidate>
+        <div class="field">
+          <label class="label" for="teacherName">Your name</label>
+          <input class="input" id="teacherName" type="text" maxlength="80" autocomplete="name" placeholder="e.g. Maya Lin" required />
+          <span class="hint">How students see you. Saved for your next class too.</span>
+        </div>
+
         <div class="field">
           <label class="label" for="title">Class name</label>
           <input class="input" id="title" type="text" maxlength="120" placeholder="e.g. Morning Yoga Flow" required />
@@ -90,9 +96,15 @@
 document.addEventListener("DOMContentLoaded", async () => {
   // Teachers only: signed-out visitors go to login, unapproved see a notice.
   const { profile } = await SparkAuth.requireTeacher();
-  const accountName = profile.display_name || "Instructor";
-  document.getElementById("teachingAs").textContent = "Teaching as " + accountName;
-  document.getElementById("avatar").textContent = accountName.trim().charAt(0).toUpperCase();
+  let accountName = profile.display_name || "";
+  const nameInput = document.getElementById("teacherName");
+  nameInput.value = accountName;
+  function showName() {
+    const n = nameInput.value.trim() || "Your name";
+    document.getElementById("teachingAs").textContent = "Teaching as " + n;
+    document.getElementById("avatar").textContent = n.charAt(0).toUpperCase();
+    document.getElementById("pvTeacher").textContent = "with " + n;
+  }
   document.getElementById("signOutBtn").onclick = () => SparkAuth.signOut();
 
   const form = document.getElementById("createForm");
@@ -107,7 +119,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const errorEl = document.getElementById("formError");
   const pvThumb = document.getElementById("pvThumb");
   const pvTitle = document.getElementById("pvTitle");
-  document.getElementById("pvTeacher").textContent = "with " + accountName;
+  showName();
+  nameInput.addEventListener("input", () => {
+    nameInput.removeAttribute("aria-invalid");
+    errorEl.textContent = "";
+    showName();
+  });
 
   // Pre-fill from the last class, so going back from the studio keeps your work.
   const previous = JSON.parse(localStorage.getItem("currentClass") || "{}");
@@ -162,14 +179,35 @@ document.addEventListener("DOMContentLoaded", async () => {
     updatePreview();
   });
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.setAttribute("aria-invalid", "true");
+      errorEl.textContent = "Add the name students will see.";
+      nameInput.focus();
+      return;
+    }
     const title = titleInput.value.trim();
     if (!title) {
       titleInput.setAttribute("aria-invalid", "true");
       errorEl.textContent = "Give your class a name.";
       titleInput.focus();
       return;
+    }
+
+    // Save the name to the teacher's profile: the backend reads it from there.
+    if (name !== accountName) {
+      const btn = document.getElementById("goLiveBtn");
+      btn.disabled = true;
+      try {
+        accountName = await SparkAuth.setDisplayName(name);
+      } catch {
+        errorEl.textContent = "Couldn't save your name. Check your connection and try again.";
+        btn.disabled = false;
+        return;
+      }
+      btn.disabled = false;
     }
 
     const classData = {
