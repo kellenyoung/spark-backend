@@ -37,10 +37,13 @@ window.SparkStage = function (container, opts) {
     return e;
   }
 
+  const ICON = (name) => `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#${name}"/></svg>`;
+
   function micOffIcon() {
     const i = el("span", "mic-off");
+    i.setAttribute("role", "img");
     i.setAttribute("aria-label", "mic off");
-    i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.7-1.3M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 11.5 5.3M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    i.innerHTML = ICON("mic-off");
     return i;
   }
 
@@ -203,7 +206,7 @@ window.SparkStage = function (container, opts) {
     const students = people.filter((p) => !p.teacher);
 
     const n = students.length;
-    countBtn.textContent = n === 1 ? "👥 1 student" : `👥 ${n} students`;
+    countBtn.innerHTML = ICON("users") + (n === 1 ? "1 student" : `${n} students`);
     countBtn.hidden = false;
     if (!roster) return;
 

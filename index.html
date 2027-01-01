@@ -19,9 +19,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011400" />
-  <script src="./config.js?v=202701011400"></script>
-  <script src="./ui.js?v=202701011400"></script>
+  <link rel="stylesheet" href="spark.css?v=202701011500" />
+  <script src="./config.js?v=202701011500"></script>
+  <script src="./ui.js?v=202701011500"></script>
 </head>
 <body>
 
@@ -45,12 +45,12 @@
     <ul class="rail-list" id="railLive" hidden></ul>
     <p class="rail-empty" id="railEmpty">Spark is opening soon. Teachers show up here the moment they go live.</p>
 
-    <h2><span aria-hidden="true">✦</span> Browse</h2>
+    <h2><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#spark"/></svg> Browse</h2>
     <ul class="rail-list" id="railCats">
-      <li><button type="button" class="rail-item" data-cat="yoga"><span class="av" aria-hidden="true">🧘</span><span class="meta"><b>Yoga</b><span>Flow, stretch, strength</span></span></button></li>
-      <li><button type="button" class="rail-item" data-cat="meditation"><span class="av" aria-hidden="true">🕯️</span><span class="meta"><b>Meditation</b><span>Guided and silent</span></span></button></li>
-      <li><button type="button" class="rail-item" data-cat="sound"><span class="av" aria-hidden="true">🔔</span><span class="meta"><b>Sound healing</b><span>Bowls, gongs, voice</span></span></button></li>
-      <li><button type="button" class="rail-item" data-cat="breath"><span class="av" aria-hidden="true">🌬️</span><span class="meta"><b>Breathwork</b><span>Calm, energy, sleep</span></span></button></li>
+      <li><button type="button" class="rail-item" data-cat="yoga"><span class="av" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#yoga"/></svg></span><span class="meta"><b>Yoga</b><span>Flow, stretch, strength</span></span></button></li>
+      <li><button type="button" class="rail-item" data-cat="meditation"><span class="av" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#meditation"/></svg></span><span class="meta"><b>Meditation</b><span>Guided and silent</span></span></button></li>
+      <li><button type="button" class="rail-item" data-cat="sound"><span class="av" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#sound"/></svg></span><span class="meta"><b>Sound healing</b><span>Bowls, gongs, voice</span></span></button></li>
+      <li><button type="button" class="rail-item" data-cat="breath"><span class="av" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#breath"/></svg></span><span class="meta"><b>Breathwork</b><span>Calm, energy, sleep</span></span></button></li>
     </ul>
 
     <div class="rail-cta">
@@ -70,7 +70,7 @@
           <span class="ptag soft" id="playerCat">Breathwork</span>
         </div>
         <div class="player-bottom">
-          <span class="av" id="playerAv" aria-hidden="true">🌬️</span>
+          <span class="av" id="playerAv" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#breath"/></svg></span>
           <span class="player-title"><b id="playerTitle">Breath &amp; Rest</b><span id="playerSub">Example class · a preview of live on Spark</span></span>
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <a class="btn btn-primary btn-sm" id="playerBtn" href="#coming">See opening week</a>
@@ -86,10 +86,10 @@
 
     <section aria-label="Categories">
       <div class="cats" id="cats">
-        <button type="button" class="cat" data-cat="yoga">Yoga <span class="art" aria-hidden="true">🧘</span></button>
-        <button type="button" class="cat" data-cat="meditation">Meditation <span class="art" aria-hidden="true">🕯️</span></button>
-        <button type="button" class="cat" data-cat="sound">Sound healing <span class="art" aria-hidden="true">🔔</span></button>
-        <button type="button" class="cat" data-cat="breath">Breathwork <span class="art" aria-hidden="true">🌬️</span></button>
+        <button type="button" class="cat" data-cat="yoga">Yoga <span class="art"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#yoga"/></svg></span></button>
+        <button type="button" class="cat" data-cat="meditation">Meditation <span class="art"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#meditation"/></svg></span></button>
+        <button type="button" class="cat" data-cat="sound">Sound healing <span class="art"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#sound"/></svg></span></button>
+        <button type="button" class="cat" data-cat="breath">Breathwork <span class="art"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#breath"/></svg></span></button>
       </div>
     </section>
 
@@ -116,7 +116,7 @@
           <span class="badge">Example</span>
           <span class="tile-tag">Yoga</span>
           <div class="tile-info">
-            <span class="av" aria-hidden="true">🧘</span>
+            <span class="av" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#yoga"/></svg></span>
             <span class="tile-text"><b>Morning Yoga Flow</b><span>Example class · Opening week</span></span>
           </div>
         </div>
@@ -124,7 +124,7 @@
           <img src="class4.jpg" alt="" loading="lazy" />
           <span class="badge">Example</span>
           <div class="tile-info">
-            <span class="av" aria-hidden="true">🌬️</span>
+            <span class="av" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#breath"/></svg></span>
             <span class="tile-text"><b>Breath &amp; Rest</b><span>Example class</span></span>
           </div>
         </div>
@@ -132,7 +132,7 @@
           <img src="class1.jpg" alt="" loading="lazy" style="object-position: 50% 30%" />
           <span class="badge">Example</span>
           <div class="tile-info">
-            <span class="av" aria-hidden="true">🕯️</span>
+            <span class="av" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#meditation"/></svg></span>
             <span class="tile-text"><b>Guided Meditation</b><span>Example class</span></span>
           </div>
         </div>
@@ -140,7 +140,7 @@
           <img src="class2.jpg" alt="" loading="lazy" />
           <span class="badge">Example</span>
           <div class="tile-info">
-            <span class="av" aria-hidden="true">🔔</span>
+            <span class="av" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#sound"/></svg></span>
             <span class="tile-text"><b>Sound Circle</b><span>Example class</span></span>
           </div>
         </div>
@@ -189,17 +189,17 @@ function el(tag, cls, text) {
 
 /* ---- Preview chat (labeled "Preview"; shown only while nothing is live) ---- */
 const SAMPLE_CHAT = [
-  ["Lina", "#ffc39a", "joining from Lisbon 🌊"],
+  ["Lina", "#ffc39a", "joining from Lisbon"],
   ["Maya", "#ffc39a", "Welcome in, everyone. Find a comfortable seat.", true],
   ["Marcus", "#9fd8dd", "first class ever, a bit nervous haha"],
-  ["Priya", "#c9b8ff", "you'll love it 🙏"],
+  ["Priya", "#c9b8ff", "you'll love it"],
   ["Maya", "#ffc39a", "Inhale for four… hold… and a long exhale.", true],
   ["Jo", "#a8e6b4", "my shoulders just dropped an inch"],
-  ["Sam", "#ffd27a", "that breath hold 🤯"],
+  ["Sam", "#ffd27a", "that breath hold though"],
   ["Lina", "#ffc39a", "needed this today"],
   ["Maya", "#ffc39a", "Beautiful. One more round together.", true],
-  ["Marcus", "#9fd8dd", "ok I'm hooked ✨"],
-  ["Priya", "#c9b8ff", "💛💛💛"],
+  ["Marcus", "#9fd8dd", "ok I'm hooked"],
+  ["Priya", "#c9b8ff", "so good"],
 ];
 const chatFeed = $("chatFeed");
 let chatIdx = 0, chatTimer = null;
@@ -308,7 +308,7 @@ function liveListItem(c) {
 // The player shows the first live class, or the labeled preview.
 const preview = {
   img: $("playerImg").src, title: $("playerTitle").textContent, sub: $("playerSub").textContent,
-  av: $("playerAv").textContent, cat: $("playerCat").textContent,
+  av: $("playerAv").innerHTML, cat: $("playerCat").textContent,
 };
 function setPlayer(c) {
   const live = !!c;
@@ -317,7 +317,8 @@ function setPlayer(c) {
   if (!live || c.classImage) $("playerImg").src = live ? c.classImage : preview.img;
   $("playerTitle").textContent = live ? c.title : preview.title;
   $("playerSub").textContent = live ? (c.teacherName ? "with " + c.teacherName : "Live now") : preview.sub;
-  $("playerAv").textContent = live ? initial(c.teacherName || c.title) : preview.av;
+  if (live) $("playerAv").textContent = initial(c.teacherName || c.title);
+  else $("playerAv").innerHTML = preview.av;
   $("playerTag").textContent = live ? "Live" : "Preview";
   $("playerTag").classList.toggle("red", live);
   $("playerCat").textContent = live ? "Happening now" : preview.cat;

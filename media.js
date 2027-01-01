@@ -5,9 +5,10 @@
 // room; the stage (stage.js) then shows a camera-off tile or a muted-mic icon.
 window.SparkMedia = (function () {
   const ICONS = {
-    audio: { on: "🎙️", off: "🔇" },
-    video: { on: "📷", off: "🚫" },
+    audio: { on: "mic", off: "mic-off" },
+    video: { on: "video", off: "video-off" },
   };
+  const icon = (name) => `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#${name}"/></svg>`;
   const LABELS = { audio: "Mic", video: "Camera" };
 
   // Fill `bar` with one toggle per local track (mic first, then camera).
@@ -24,7 +25,7 @@ window.SparkMedia = (function () {
         const off = track.isMuted;
         btn.classList.toggle("off", off);
         btn.setAttribute("aria-pressed", String(!off));
-        btn.innerHTML = `<span aria-hidden="true">${ICONS[kind][off ? "off" : "on"]}</span>${LABELS[kind]} ${off ? "off" : "on"}`;
+        btn.innerHTML = `${icon(ICONS[kind][off ? "off" : "on"])}${LABELS[kind]} ${off ? "off" : "on"}`;
       };
       btn.onclick = async () => {
         btn.disabled = true;
