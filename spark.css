@@ -708,6 +708,8 @@ button.rail-item[aria-pressed="true"] { background: rgba(255, 255, 255, 0.22); }
 .tile-tag { position: absolute; z-index: 1; top: 12px; right: 12px; padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); font-size: 11px; font-weight: 600; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 
 .tile.feature { grid-column: span 2; aspect-ratio: auto; }
+/* Alone in a row there are no regular tiles to take its height from. */
+.tile.feature:only-child { aspect-ratio: 3 / 2; }
 .tile.feature .tile-info { left: 22px; right: 22px; bottom: 20px; gap: 14px; }
 .tile.feature .tile-info .av { width: 48px; height: 48px; font-size: 18px; }
 .tile.feature .tile-text b { font-size: clamp(18px, 2vw, 24px); }
