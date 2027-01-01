@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202612301200" />
-  <script src="./ui.js?v=202612301200"></script>
+  <link rel="stylesheet" href="spark.css?v=202612311600" />
+  <script src="./ui.js?v=202612311600"></script>
 </head>
 <body>
 
@@ -69,15 +69,16 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202612301200"></script>
+<script src="./config.js?v=202612311600"></script>
 <script src="./supabase.js"></script>
-<script src="./auth.js?v=202612301200"></script>
+<script src="./auth.js?v=202612311600"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202612301200"></script>
+<script src="./chat.js?v=202612311600"></script>
 
 <script>
 let room;
 let roomName;
+let localTracks = [];
 
 const startBtn = document.getElementById("startBtn");
 const leaveBtn = document.getElementById("leaveBtn");
@@ -223,17 +224,56 @@ function endClass() {
     room.disconnect();
     room = null;
   }
+  localTracks.forEach((t) => t.stop());
+  localTracks = [];
   SparkChat.detach();
   unlistClass();
   clearStage();
   updateViewers();
 }
 
+// Explain a failed start in words that say how to fix it on this device.
+function cameraHelp(err) {
+  const name = (err && err.name) || "";
+  const text = (err && err.message) || String(err);
+  const ua = navigator.userAgent;
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && "ontouchend" in document);
+  const app = /CriOS/.test(ua) ? "Chrome" : /FxiOS/.test(ua) ? "Firefox" : /EdgiOS/.test(ua) ? "Edge" : "Safari";
+
+  if (!window.isSecureContext || !navigator.mediaDevices) {
+    return "Your camera only works on the secure address. Open https://joinspark.live and try again.";
+  }
+  if (name === "NotAllowedError" || /permission|denied|not allowed/i.test(text)) {
+    if (iOS && app === "Safari") {
+      return "Your camera is blocked. Tap the page-settings button (aA or the icon beside the address), choose Website Settings, set Camera and Microphone to Allow, then reload. If that doesn't help: iPhone Settings → Apps → Safari → Camera and Microphone → Allow.";
+    }
+    if (iOS) {
+      return `Your camera is blocked for ${app}. Open iPhone Settings → Apps → ${app}, turn on Camera and Microphone, then come back and reload this page.`;
+    }
+    return "Your camera is blocked. Click the icon beside the address bar, allow Camera and Microphone for this site, then reload.";
+  }
+  if (name === "NotFoundError" || name === "OverconstrainedError") {
+    return "Spark couldn't find a camera and microphone on this device.";
+  }
+  if (name === "NotReadableError" || name === "AbortError") {
+    return "Your camera is busy. Close any other app using it (FaceTime, Zoom, the Camera app), then try again.";
+  }
+  return "Couldn't start class: " + text;
+}
+
 // START CLASS
 startBtn.onclick = async () => {
   try {
-    setState("connecting", "Connecting your camera and listing your class…");
+    setState("connecting", "Turning on your camera…");
     clearStage();
+
+    // Ask for the camera and microphone first, straight from the tap: phones
+    // are strictest about this, and a refusal then stops here, before the
+    // class is listed.
+    localTracks = await LivekitClient.createLocalTracks({ audio: true, video: true });
+    const preview = localTracks.find((t) => t.kind === "video");
+    if (preview) videoContainer.appendChild(preview.attach());
+    status.textContent = "Listing your class…";
 
     roomName = "class-" + Date.now();
     // Relative to this page, so it works on localhost and under a sub-path (GitHub Pages).
@@ -250,7 +290,7 @@ startBtn.onclick = async () => {
     } finally {
       clearTimeout(slow);
     }
-    status.textContent = "Connecting your camera…";
+    status.textContent = "Going live…";
     heartbeatTimer = setInterval(heartbeat, 30000);
 
     const res = await fetch(
@@ -278,25 +318,16 @@ startBtn.onclick = async () => {
     updateViewers();
     SparkChat.attach(room);
 
-    const tracks = await LivekitClient.createLocalTracks({
-      audio: true,
-      video: true,
-    });
-
-    for (const track of tracks) {
+    // Your own camera is already showing; never play your own microphone (echo).
+    for (const track of localTracks) {
       await room.localParticipant.publishTrack(track);
-      // Show your own camera, but never play your own microphone (echo).
-      if (track.kind === "video") videoContainer.appendChild(track.attach());
     }
 
     setState("live", "You're live. Students can find you on the homepage.");
   } catch (err) {
     console.error("❌ Error:", err);
     endClass();
-    const msg = /permission|NotAllowed/i.test(err.message || err.name)
-      ? "Spark needs your camera and microphone. Allow them in your browser and try again."
-      : "Couldn't start class: " + err.message;
-    setState("ready", msg);
+    setState("ready", cameraHelp(err));
   }
 };
 

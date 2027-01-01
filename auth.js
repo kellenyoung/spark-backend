@@ -79,5 +79,18 @@ window.SparkAuth = (function () {
     location.href = "login.html";
   }
 
-  return { client, session, profile, requireTeacher, accessToken, signOut };
+  // Change the name students see. Teachers may update only display_name.
+  async function setDisplayName(name) {
+    const s = await session();
+    if (!s) throw new Error("Not signed in");
+    const display_name = String(name).trim().slice(0, 80);
+    const { error } = await client
+      .from("spark_profiles")
+      .update({ display_name })
+      .eq("id", s.user.id);
+    if (error) throw error;
+    return display_name;
+  }
+
+  return { client, session, profile, requireTeacher, accessToken, signOut, setDisplayName };
 })();
