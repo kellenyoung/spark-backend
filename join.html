@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011300" />
-  <script src="./ui.js?v=202701011300"></script>
+  <link rel="stylesheet" href="spark.css?v=202701011400" />
+  <script src="./ui.js?v=202701011400"></script>
 </head>
 <body>
 
@@ -73,11 +73,13 @@
       </div>
       <div class="studio-controls">
         <span class="status status-live">Live</span>
+        <button id="viewerCount" type="button" class="status status-btn" aria-controls="roster" hidden></button>
         <div id="mediaBar" class="media-bar" role="group" aria-label="Your mic and camera" hidden></div>
         <button id="leaveBtn" class="btn btn-secondary btn-sm" type="button">Leave class</button>
       </div>
     </div>
     <p id="studioNote" class="form-note" aria-live="polite" style="margin-bottom:12px;"></p>
+    <div id="roster" class="roster" hidden></div>
     <div id="video-container" class="stage">
       <div class="stage-empty">
         <span class="icon" aria-hidden="true">🎥</span>
@@ -89,10 +91,11 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202701011300"></script>
+<script src="./config.js?v=202701011400"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202701011300"></script>
-<script src="./media.js?v=202701011300"></script>
+<script src="./chat.js?v=202701011400"></script>
+<script src="./media.js?v=202701011400"></script>
+<script src="./stage.js?v=202701011400"></script>
 
 <script>
 let room;
@@ -107,13 +110,23 @@ const nameInput = document.getElementById("nameInput");
 const joinBtn = document.getElementById("joinBtn");
 const joinStatus = document.getElementById("joinStatus");
 const studioNote = document.getElementById("studioNote");
+let teacherName = "";
+
+// The video stage and the "who's here" list (stage.js).
+const stage = SparkStage(container, {
+  mode: "student",
+  countBtn: document.getElementById("viewerCount"),
+  roster: document.getElementById("roster"),
+  teacherName: () => teacherName || "Your teacher",
+});
 
 const roomName = new URLSearchParams(window.location.search).get("room");
 
 // Class name and teacher, from the backend's live class list.
 function showClassInfo(info) {
   const title = info?.title || "Live Class";
-  const by = info?.teacherName ? "Taught by " + info.teacherName : "";
+  teacherName = info?.teacherName || "";
+  const by = teacherName ? "Taught by " + teacherName : "";
   classNameEl.textContent = title;
   taughtByEl.textContent = by;
   document.getElementById("studioTitle").textContent = title;
@@ -189,16 +202,10 @@ async function joinRoom(name) {
 
     const roomInstance = new LivekitClient.Room();
 
-    // Receive others. Listen before connecting: the teacher's camera is
-    // usually already live, and its track arrives during connect().
-    roomInstance.on("trackSubscribed", (track, publication) => {
-      container.appendChild(SparkMedia.attach(track, publication));
-    });
-    SparkMedia.watch(roomInstance);
-    // Remove someone's video/audio when they leave or stop sharing.
-    roomInstance.on("trackUnsubscribed", (track) => {
-      track.detach().forEach((el) => el.remove());
-    });
+    // Everyone's video and sound. Follow the room before connecting: the
+    // teacher's camera is usually already live, and arrives during connect().
+    stage.setLocal([], name);
+    stage.connect(roomInstance);
     // The teacher leaving ends the class for students.
     roomInstance.on("participantDisconnected", (participant) => {
       if (participant.identity === "teacher") leave("The teacher ended the class. Thanks for joining!");
@@ -216,12 +223,9 @@ async function joinRoom(name) {
     // Your camera and mic. If they're blocked, stay in the class and watch.
     try {
       const tracks = await LivekitClient.createLocalTracks({ audio: true, video: true });
-      for (const track of tracks) {
-        room.localParticipant.publishTrack(track);
-        // Show your own camera, but never play your own microphone (echo).
-        if (track.kind === "video") container.appendChild(track.attach());
-      }
-      SparkMedia.controls(document.getElementById("mediaBar"), tracks);
+      for (const track of tracks) room.localParticipant.publishTrack(track);
+      stage.setLocal(tracks, name);
+      SparkMedia.controls(document.getElementById("mediaBar"), tracks, stage.render);
     } catch (err) {
       console.warn("Camera/mic unavailable:", err);
       studioNote.textContent = "Your camera and mic are off (not allowed in this browser). You can still watch and chat.";
@@ -229,6 +233,7 @@ async function joinRoom(name) {
   } catch (err) {
     console.error("JOIN ERROR:", err);
     if (room) { room.disconnect(); room = null; }
+    stage.reset();
     showLobby("Couldn't join. Check your connection and try again.");
   }
 }
@@ -238,7 +243,7 @@ function leave(message) {
   if (room) { room.disconnect(); room = null; }
   SparkChat.detach();
   SparkMedia.clear(document.getElementById("mediaBar"));
-  container.querySelectorAll("video, audio").forEach((el) => el.remove());
+  stage.reset();
   showLobby(message, { form: false, ended: true });
 }
 

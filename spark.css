@@ -426,20 +426,75 @@ a.class-card:hover .class-thumb img { transform: scale(1.04); }
 .studio-head .muted { margin-top: 8px; max-width: 640px; }
 .studio-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
+/* Live class stage (stage.js): a main area, your own camera as a corner
+   preview, and a strip of other students (student view). */
 .stage {
-  position: relative; display: grid; gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  min-height: 420px; padding: 10px;
+  position: relative; padding: 10px;
   background: #10272c; border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
-.stage video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: #000; }
-.stage audio { display: none; }
-/* Camera switched off: hide the last frame and show a camera-off tile. */
-.stage video.is-off {
-  object-position: 200vw 0;
-  background: #1b3a40 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9c3c7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18'/%3E%3Cpath d='M10.5 6H14a2 2 0 0 1 2 2v3.5l5-3v7'/%3E%3Cpath d='M16 16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2'/%3E%3C/svg%3E") center / 56px no-repeat;
+.stage.is-active .stage-empty { display: none; }
+.stage:not(.is-active) .stage-main,
+.stage:not(.is-active) .stage-strip { display: none; }
+.stage-main {
+  position: relative; display: grid; gap: 8px;
+  aspect-ratio: 16 / 9; max-height: 78vh;
 }
+@media (max-width: 600px) { .stage-main { aspect-ratio: 3 / 4; max-height: 68vh; } }
+.stage-strip { display: flex; gap: 8px; overflow-x: auto; padding-top: 8px; scrollbar-width: thin; }
+.stage-strip[hidden] { display: none; }
+.stage-strip .ptile { flex: none; width: 150px; aspect-ratio: 4 / 3; }
+@media (max-width: 600px) { .stage-strip .ptile { width: 112px; } }
+
+.ptile { position: relative; overflow: hidden; min-width: 0; min-height: 0; border-radius: 14px; background: #1b3a40; }
+.ptile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ptile.self video { transform: scaleX(-1); } /* mirror yourself, like a mirror */
+.ptile.cam-off video { display: none; }
+.ptile-initial {
+  position: absolute; inset: 0; margin: auto; width: clamp(44px, 26%, 96px); height: fit-content; aspect-ratio: 1;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--green-2); color: #fff; font-size: clamp(18px, 3.4vw, 36px); font-weight: 600;
+}
+.ptile:not(.cam-off) .ptile-initial { display: none; }
+.ptile.is-teacher .ptile-initial { background: var(--accent); }
+.ptile-name {
+  position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px);
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+  border-radius: 99px; background: rgba(10, 30, 34, 0.62); color: #fff;
+  font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.ptile-name > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.mic-off { display: inline-grid; flex: none; color: #ffa58f; }
+.mic-off svg { width: 14px; height: 14px; }
+.ptile.pip {
+  position: absolute; z-index: 2; right: 12px; bottom: 12px;
+  width: clamp(92px, 22%, 220px); aspect-ratio: 4 / 3;
+  border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 600px) { .ptile.pip { aspect-ratio: 3 / 4; width: 28%; } }
+.ptile.pip .ptile-name { left: 5px; bottom: 5px; padding: 3px 8px; font-size: 11px; }
+.ptile.pip .ptile-initial, .stage-strip .ptile-initial { width: 40px; font-size: 16px; }
+
+/* Who's here */
+.status-btn { font-family: inherit; cursor: pointer; }
+.status-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.status-btn:focus-visible { outline: 3px solid var(--green-2); outline-offset: 2px; }
+.roster {
+  margin-bottom: 12px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 18px;
+  background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.roster h2 { font-size: 15px; margin: 0 0 10px; }
+.roster ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.roster li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; }
+.roster-av {
+  flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 700;
+}
+.roster-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roster-tag { flex: none; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-hover); font-size: 11px; font-weight: 700; }
+.roster .mic-off { color: #c0563a; }
+.roster-empty { margin: 10px 0 0; font-size: 13px; color: var(--text-2); }
 
 /* Mic and camera toggles */
 .media-bar { display: flex; gap: 8px; }
@@ -455,7 +510,7 @@ a.class-card:hover .class-thumb img { transform: scale(1.04); }
 .media-btn:disabled { opacity: 0.6; cursor: wait; }
 .media-btn:focus-visible { outline: 3px solid var(--green-2); outline-offset: 2px; }
 .stage-empty {
-  grid-column: 1 / -1; display: grid; place-content: center; justify-items: center; gap: 8px;
+  display: grid; place-content: center; justify-items: center; gap: 8px;
   min-height: 400px; padding: 24px; text-align: center; color: #a9c3c7; font-size: 15px;
   background: radial-gradient(520px 300px at 50% 42%, rgba(224, 119, 58, 0.2), transparent 70%);
   border-radius: 16px;
@@ -465,9 +520,7 @@ a.class-card:hover .class-thumb img { transform: scale(1.04); }
   background: rgba(255, 255, 255, 0.08); font-size: 26px; margin-bottom: 6px;
 }
 .stage-empty strong { color: #fff; font: 600 22px/1.2 var(--serif); }
-.stage:has(video) .stage-empty { display: none; }
-.stage:has(video) { min-height: 0; }
-@media (max-width: 520px) { .stage { min-height: 260px; } .stage-empty { min-height: 240px; } }
+@media (max-width: 520px) { .stage-empty { min-height: 240px; } }
 
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; }
 .invite-panel { margin-top: 18px; display: grid; gap: 12px; }

@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011300" />
-  <script src="./ui.js?v=202701011300"></script>
+  <link rel="stylesheet" href="spark.css?v=202701011400" />
+  <script src="./ui.js?v=202701011400"></script>
 </head>
 <body>
 
@@ -34,10 +34,12 @@
         <p id="classDesc" class="muted"></p>
       </div>
       <div class="studio-controls">
-        <span id="viewerCount" class="status" aria-live="polite" hidden></span>
+        <button id="viewerCount" type="button" class="status status-btn" aria-controls="roster" hidden></button>
         <span id="statusPill" class="status" role="status">Ready</span>
       </div>
     </div>
+
+    <div id="roster" class="roster" hidden></div>
 
     <div id="video-container" class="stage">
       <div class="stage-empty">
@@ -70,12 +72,13 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202701011300"></script>
+<script src="./config.js?v=202701011400"></script>
 <script src="./supabase.js"></script>
-<script src="./auth.js?v=202701011300"></script>
+<script src="./auth.js?v=202701011400"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202701011300"></script>
-<script src="./media.js?v=202701011300"></script>
+<script src="./chat.js?v=202701011400"></script>
+<script src="./media.js?v=202701011400"></script>
+<script src="./stage.js?v=202701011400"></script>
 
 <script>
 let room;
@@ -96,13 +99,13 @@ const editLink = document.getElementById("editLink");
 const viewerCount = document.getElementById("viewerCount");
 const mediaBar = document.getElementById("mediaBar");
 
-// How many students are in the room (everyone except the teacher).
-function updateViewers() {
-  if (!room) { viewerCount.hidden = true; return; }
-  const n = room.participants.size;
-  viewerCount.textContent = n === 1 ? "👥 1 student" : `👥 ${n} students`;
-  viewerCount.hidden = false;
-}
+// The video stage and the "who's here" list (stage.js).
+const stage = SparkStage(videoContainer, {
+  mode: "teacher",
+  countBtn: viewerCount,
+  roster: document.getElementById("roster"),
+});
+let teacherName = "You";
 
 // ready | connecting | live | ended
 function setState(state, message = "") {
@@ -118,14 +121,10 @@ function setState(state, message = "") {
   status.textContent = message;
 }
 
-// Remove video/audio tiles but keep the empty-state message.
-function clearStage() {
-  videoContainer.querySelectorAll("video, audio").forEach((el) => el.remove());
-}
-
 // Teachers only: signed-out visitors go to login, unapproved see a notice.
 SparkAuth.requireTeacher().then(({ profile }) => {
   const accountName = profile.display_name || "Instructor";
+  teacherName = accountName;
   document.getElementById("teachingAs").textContent = "Teaching as " + accountName;
   document.getElementById("avatar").textContent = accountName.trim().charAt(0).toUpperCase();
   startBtn.disabled = false;
@@ -230,10 +229,9 @@ function endClass() {
   localTracks.forEach((t) => t.stop());
   localTracks = [];
   SparkMedia.clear(mediaBar);
+  stage.reset();
   SparkChat.detach();
   unlistClass();
-  clearStage();
-  updateViewers();
 }
 
 // Explain a failed start in words that say how to fix it on this device.
@@ -269,14 +267,13 @@ function cameraHelp(err) {
 startBtn.onclick = async () => {
   try {
     setState("connecting", "Turning on your camera…");
-    clearStage();
+    stage.reset();
 
     // Ask for the camera and microphone first, straight from the tap: phones
     // are strictest about this, and a refusal then stops here, before the
     // class is listed.
     localTracks = await LivekitClient.createLocalTracks({ audio: true, video: true });
-    const preview = localTracks.find((t) => t.kind === "video");
-    if (preview) videoContainer.appendChild(preview.attach());
+    stage.setLocal(localTracks, teacherName);
     status.textContent = "Listing your class…";
 
     roomName = "class-" + Date.now();
@@ -306,28 +303,19 @@ startBtn.onclick = async () => {
 
     const roomInstance = new LivekitClient.Room();
 
-    // Students' video/audio. Listen before connecting so nothing is missed.
-    roomInstance.on("trackSubscribed", (track, publication) => {
-      videoContainer.appendChild(SparkMedia.attach(track, publication));
-    });
-    SparkMedia.watch(roomInstance);
-    roomInstance.on("trackUnsubscribed", (track) => {
-      track.detach().forEach((el) => el.remove());
-    });
-
-    roomInstance.on("participantConnected", updateViewers);
-    roomInstance.on("participantDisconnected", updateViewers);
+    // Students' video and sound. Follow the room before connecting so
+    // nothing that arrives during connect() is missed.
+    stage.connect(roomInstance);
 
     await roomInstance.connect(data.url, data.token);
     room = roomInstance;
-    updateViewers();
     SparkChat.attach(room);
 
     // Your own camera is already showing; never play your own microphone (echo).
     for (const track of localTracks) {
       await room.localParticipant.publishTrack(track);
     }
-    SparkMedia.controls(mediaBar, localTracks);
+    SparkMedia.controls(mediaBar, localTracks, stage.render);
 
     setState("live", "You're live. Students can find you on the homepage.");
   } catch (err) {
