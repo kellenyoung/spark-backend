@@ -924,3 +924,61 @@ button.rail-item[aria-pressed="true"] { background: rgba(255, 255, 255, 0.22); }
 .tile.open-slot .btn { margin-top: 8px; max-width: 100%; padding: 9px 14px; font-size: 13px; line-height: 1.25; white-space: normal; color: #fff; }
 .tile.open-slot:hover .btn { background: var(--accent-hover); }
 .tile.open-slot #openSlotText { max-width: 180px; line-height: 1.4; }
+
+/* ---- Scheduled classes and invites --------------------------------------- */
+/* Create page: Now / Schedule for later */
+.when-field { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+.when-field legend { padding: 0; margin-bottom: 8px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.seg span { display: block; padding: 11px 12px; border-radius: 12px; text-align: center; font-size: 14px; font-weight: 600; color: var(--text-2); transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+.seg input:checked + span { background: var(--surface); color: var(--green); box-shadow: var(--shadow-sm); }
+.seg input:focus-visible + span { outline: 3px solid var(--green-2); outline-offset: 2px; }
+.later-fields { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin-top: 14px; }
+.later-fields[hidden] { display: none; }
+.later-fields .field { margin: 0; }
+.later-hint { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 560px) { .later-fields { grid-template-columns: 1fr 1fr; } .later-fields .field:first-child { grid-column: 1 / -1; } }
+
+/* Create page: the invite after scheduling */
+.scheduled { display: grid; gap: 14px; text-align: left; }
+.scheduled[hidden] { display: none; }
+.scheduled .icon-circle { margin: 0; }
+.scheduled .card-title { margin: 0; text-align: left; }
+.scheduled .field { margin: 0; }
+.scheduled .textarea { min-height: 150px; font-size: 14px; line-height: 1.5; resize: vertical; }
+.scheduled > .btn-ghost { justify-self: start; }
+.cal-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Create page: your upcoming classes */
+.upcoming { width: calc(100% - 48px); max-width: calc(var(--maxw) - 48px); margin: 26px auto 0; box-sizing: border-box; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.upcoming[hidden] { display: none; }
+.upcoming h2 { font-size: 19px; margin: 0 0 12px; }
+.upcoming ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.upcoming li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
+.up-when { flex: none; padding: 4px 10px; border-radius: 99px; background: var(--green-soft); color: var(--green); font-size: 12px; font-weight: 700; }
+.up-title { flex: 1 1 160px; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-actions { display: flex; gap: 6px; margin-left: auto; }
+
+/* Join page: a scheduled class before it starts */
+.sched-card { display: flex; gap: 14px; align-items: flex-start; margin-top: 18px; padding: 16px 18px; border-radius: 18px; background: var(--green-soft); }
+.sched-card[hidden] { display: none; }
+.sched-icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--surface); color: var(--green); font-size: 21px; }
+.sched-when { margin: 0; font-weight: 600; color: var(--text); line-height: 1.35; }
+.sched-until { margin: 2px 0 12px; font-size: 14px; color: var(--green); font-weight: 600; }
+
+/* RSVPs */
+.up-going { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 0; border-radius: 99px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.up-going .i { color: var(--green); }
+.up-going.none { color: var(--text-3, var(--text-2)); font-weight: 500; }
+.up-going:hover { box-shadow: var(--shadow-sm); }
+.going { padding: 14px 16px; border-radius: 14px; background: var(--surface-2); }
+.going-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-weight: 700; color: var(--text); }
+.going-head .i { color: var(--green); }
+.going p.muted { margin: 0; font-size: 14px; line-height: 1.5; }
+.going-line { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-weight: 600; color: var(--green); }
+.rsvp-done { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.45; }
+.rsvp-done > .i { flex: none; margin-top: 2px; color: var(--green); font-size: 18px; }
+.rsvp-hint { margin: 10px 0 0; text-align: center; }
+.link-btn { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--text-2); text-decoration: underline; cursor: pointer; }

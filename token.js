@@ -125,6 +125,26 @@ async function approvedTeacher(req, res) {
   }
 }
 
+// Scheduled classes (Supabase spark_classes, see supabase/classes.sql) go
+// live in room "c-<class id>", which is what their invite links point to.
+// Only the teacher who scheduled the class may open that room.
+const SCHEDULED_RE = /^c-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+async function ownsScheduledClass(req, classId, teacherId) {
+  const token = (req.get("Authorization") || "").slice(7);
+  try {
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/spark_classes?id=eq.${classId}&select=teacher_id`,
+      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token } }
+    );
+    const rows = r.ok ? await r.json() : [];
+    return !!rows[0] && rows[0].teacher_id === teacherId;
+  } catch (err) {
+    console.error("Scheduled class check failed:", err);
+    return false;
+  }
+}
+
 // List classes: live ones first (newest first), then waiting rooms (soonest first).
 app.get("/classes", (req, res) => {
   pruneStale();
@@ -155,6 +175,12 @@ app.post("/classes", async (req, res) => {
   const room = text(body.room, 64);
   if (!ROOM_RE.test(room)) return res.status(400).json({ error: "Invalid room" });
   if (liveClasses.has(room)) return res.status(409).json({ error: "Class already live" });
+  if (room.startsWith("c-")) {
+    const m = SCHEDULED_RE.exec(room);
+    if (!m || !(await ownsScheduledClass(req, m[1], teacher.id))) {
+      return res.status(403).json({ error: "This scheduled class belongs to another teacher" });
+    }
+  }
   if (liveClasses.size >= MAX_CLASSES) return res.status(503).json({ error: "Too many live classes" });
 
   let classImage = typeof body.classImage === "string" ? body.classImage : "";

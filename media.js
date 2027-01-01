@@ -8,7 +8,7 @@ window.SparkMedia = (function () {
     audio: { on: "mic", off: "mic-off" },
     video: { on: "video", off: "video-off" },
   };
-  const icon = (name) => `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#${name}"/></svg>`;
+  const icon = (name) => `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#${name}"/></svg>`;
   const LABELS = { audio: "Mic", video: "Camera" };
 
   // Fill `bar` with one toggle per local track (mic first, then camera).
