@@ -857,3 +857,58 @@ button.rail-item[aria-pressed="true"] { background: rgba(255, 255, 255, 0.22); }
 .prose b { color: var(--text); }
 .prose .subtle { margin-top: 32px; }
 .tile-info .av { font-size: 17px; }
+
+/* ---- Waiting room ---------------------------------------------------------- */
+.status-waiting { background: var(--green-soft); color: var(--green); border-color: #b9dcdf; }
+.dot-live[hidden] { display: none !important; }
+.badge-soon { background: rgba(255, 255, 255, 0.94); color: var(--green); }
+
+/* Teacher: open the waiting room and set the start time */
+.wait-panel { margin-top: 18px; display: grid; gap: 16px; }
+.wait-panel[hidden] { display: none; }
+.wait-head { display: flex; gap: 14px; align-items: flex-start; }
+.wait-head h2 { font-size: 21px; }
+.wait-head .muted { font-size: 14px; margin-top: 4px; }
+.wait-icon {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px;
+  background: var(--green-soft); color: var(--green); font-size: 22px;
+}
+.wait-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.wait-row .field { margin: 0; flex: 0 1 200px; }
+.wait-row .input { font-variant-numeric: tabular-nums; }
+
+/* Student: waiting for the class to start */
+.wait-room {
+  margin-top: 22px; padding: 26px 24px; border-radius: 22px; text-align: center;
+  background: linear-gradient(160deg, #1f6670, #174f57); color: #fff;
+  box-shadow: 0 18px 40px rgba(31, 102, 112, 0.25);
+}
+.wait-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.wait-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffbe94; animation: spark-pulse 1.6s ease-in-out infinite; }
+.wait-label { margin: 20px 0 2px; color: rgba(255, 255, 255, 0.8); font-size: 15px; }
+.wait-time { margin: 0; font-size: clamp(44px, 9vw, 64px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.wait-sub { margin: 8px 0 0; color: #ffbe94; font-weight: 600; font-size: 16px; }
+.wait-note {
+  display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin: 20px auto 0; max-width: 360px;
+  color: rgba(255, 255, 255, 0.8); font-size: 14px; line-height: 1.45; text-align: left;
+}
+.wait-note .i { flex: none; font-size: 17px; margin-top: 1px; }
+.wait-room .btn-ghost { margin-top: 14px; color: rgba(255, 255, 255, 0.85); }
+.wait-room .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+/* Homepage rail: the start time instead of the live dot */
+.rail-soon { flex: none; padding: 3px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); font-size: 11px; font-weight: 700; }
+
+/* Stage: sound blocked by the browser */
+.sound-btn {
+  position: absolute; z-index: 3; left: 50%; top: 20px; translate: -50% 0;
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: 99px;
+  background: var(--accent); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+.sound-btn[hidden] { display: none; }
+.sound-btn .i { font-size: 18px; }
+.player.soon .eq { display: none; }

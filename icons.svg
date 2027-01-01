@@ -58,6 +58,15 @@
     <path d="M6 4.5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7.5L6 20v-3.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>
   </symbol>
 
+  <symbol id="clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 7.5V12l3 2"/>
+  </symbol>
+  <symbol id="volume" viewBox="0 0 24 24">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>
+    <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/>
+  </symbol>
+
   <!-- Class controls -->
   <symbol id="video" viewBox="0 0 24 24">
     <rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/>

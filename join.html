@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011500" />
-  <script src="./ui.js?v=202701011500"></script>
+  <link rel="stylesheet" href="spark.css?v=202701011600" />
+  <script src="./ui.js?v=202701011600"></script>
 </head>
 <body>
 
@@ -57,6 +57,15 @@
       </ul>
     </form>
 
+    <div id="waitRoom" class="wait-room" hidden>
+      <span class="wait-badge"><span class="wait-dot" aria-hidden="true"></span>You're in the waiting room</span>
+      <p class="wait-label">Class will start at</p>
+      <p class="wait-time" id="waitTime" aria-live="polite">soon</p>
+      <p class="wait-sub" id="waitSub"></p>
+      <p class="wait-note"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#clock"/></svg><span id="waitNote">Keep this page open. You'll join automatically when your teacher starts.</span></p>
+      <button id="leaveWaitBtn" class="btn btn-ghost btn-sm" type="button">Leave waiting room</button>
+    </div>
+
     <p id="joinStatus" class="muted" aria-live="polite" style="margin-top:18px;"></p>
     <p id="ended" hidden style="margin-top:20px;"><a href="index.html" class="btn btn-dark">Back to classes</a></p>
   </div>
@@ -82,7 +91,7 @@
     <div id="roster" class="roster" hidden></div>
     <div id="video-container" class="stage">
       <div class="stage-empty">
-        <span class="icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#video"/></svg></span>
+        <span class="icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#video"/></svg></span>
         <strong>Connecting to your teacher</strong>
         <span>Video will appear here in a moment.</span>
       </div>
@@ -91,11 +100,11 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202701011500"></script>
+<script src="./config.js?v=202701011600"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202701011500"></script>
-<script src="./media.js?v=202701011500"></script>
-<script src="./stage.js?v=202701011500"></script>
+<script src="./chat.js?v=202701011600"></script>
+<script src="./media.js?v=202701011600"></script>
+<script src="./stage.js?v=202701011600"></script>
 
 <script>
 let room;
@@ -111,6 +120,58 @@ const joinBtn = document.getElementById("joinBtn");
 const joinStatus = document.getElementById("joinStatus");
 const studioNote = document.getElementById("studioNote");
 let teacherName = "";
+let classStartsAt = null;
+
+function formatTime(ms) {
+  return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+// ---- Waiting room --------------------------------------------------------
+// Shown while the teacher has opened the class but not started it. The page
+// keeps asking the backend and joins by itself the moment the class is live.
+const waitRoom = document.getElementById("waitRoom");
+let waitTick = null;
+
+function showWaiting(startsAt) {
+  classStartsAt = startsAt || null;
+  nameForm.hidden = true;
+  joinStatus.textContent = "";
+  waitRoom.hidden = false;
+  document.getElementById("lobbyEyebrow").textContent = "Waiting room";
+  const by = teacherName ? teacherName : "your teacher";
+  document.getElementById("waitNote").textContent = `Keep this page open. You'll join automatically when ${by} starts.`;
+  updateCountdown();
+  clearInterval(waitTick);
+  waitTick = setInterval(updateCountdown, 1000);
+}
+
+function updateCountdown() {
+  const timeEl = document.getElementById("waitTime");
+  const subEl = document.getElementById("waitSub");
+  if (!classStartsAt) {
+    timeEl.textContent = "soon";
+    subEl.textContent = "Your teacher will start shortly.";
+    return;
+  }
+  timeEl.textContent = formatTime(classStartsAt);
+  const mins = Math.ceil((classStartsAt - Date.now()) / 60000);
+  subEl.textContent = mins > 60 ? `in ${Math.floor(mins / 60)} h ${mins % 60} min`
+    : mins > 1 ? `in ${mins} minutes`
+    : mins === 1 ? "in 1 minute"
+    : "Starting any moment now";
+}
+
+function hideWaiting() {
+  clearInterval(waitTick);
+  waitTick = null;
+  waitRoom.hidden = true;
+}
+
+document.getElementById("leaveWaitBtn").onclick = () => {
+  clearTimeout(retryTimer);
+  hideWaiting();
+  showLobby("You left the waiting room.");
+};
 
 // The video stage and the "who's here" list (stage.js).
 const stage = SparkStage(container, {
@@ -126,13 +187,17 @@ const roomName = new URLSearchParams(window.location.search).get("room");
 function showClassInfo(info) {
   const title = info?.title || "Live Class";
   teacherName = info?.teacherName || "";
+  if (info?.status === "waiting") classStartsAt = info.startsAt || null;
   const by = teacherName ? "Taught by " + teacherName : "";
   classNameEl.textContent = title;
   taughtByEl.textContent = by;
   document.getElementById("studioTitle").textContent = title;
   document.getElementById("studioTaughtBy").textContent = by;
   document.getElementById("lobbyDesc").textContent = info?.desc || "";
-  if (info) document.getElementById("lobbyEyebrow").textContent = "Live now";
+  if (info) {
+    document.getElementById("lobbyEyebrow").textContent =
+      info.status === "waiting" ? (info.startsAt ? "Starts at " + formatTime(info.startsAt) : "Starting soon") : "Live now";
+  }
   // The backend only accepts base64 image data URLs for class photos.
   if (info?.classImage) document.getElementById("lobbyImg").src = info.classImage;
   document.title = title + " · Spark";
@@ -148,6 +213,7 @@ if (roomName) {
 nameInput.value = localStorage.getItem("sparkName") || "";
 
 function showLobby(message, { form = true, ended = false } = {}) {
+  hideWaiting();
   studio.hidden = true;
   lobby.hidden = false;
   nameForm.hidden = !form;
@@ -185,6 +251,13 @@ async function joinRoom(name) {
     const res = await fetch(
       `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&name=${encodeURIComponent(name)}`
     );
+    if (res.status === 409) {
+      // Waiting room: the teacher opened the class but hasn't started yet.
+      const info = await res.json().catch(() => ({}));
+      showWaiting(info.startsAt);
+      retryTimer = setTimeout(() => joinRoom(name), 5000);
+      return;
+    }
     if (res.status === 404) {
       // Not live yet (or the teacher's page is re-listing it): keep checking.
       joinBtn.textContent = "Waiting for class…";
@@ -217,6 +290,7 @@ async function joinRoom(name) {
     room = roomInstance;
     SparkChat.attach(room);
 
+    hideWaiting();
     lobby.hidden = true;
     studio.hidden = false;
 
@@ -232,6 +306,11 @@ async function joinRoom(name) {
     }
   } catch (err) {
     console.error("JOIN ERROR:", err);
+    // A blip while in the waiting room: stay there and keep trying.
+    if (!room && !waitRoom.hidden) {
+      retryTimer = setTimeout(() => joinRoom(name), 5000);
+      return;
+    }
     if (room) { room.disconnect(); room = null; }
     stage.reset();
     showLobby("Couldn't join. Check your connection and try again.");

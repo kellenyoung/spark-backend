@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011500" />
-  <script src="./ui.js?v=202701011500"></script>
+  <link rel="stylesheet" href="spark.css?v=202701011600" />
+  <script src="./ui.js?v=202701011600"></script>
 </head>
 <body>
 
@@ -43,7 +43,7 @@
 
     <div id="video-container" class="stage">
       <div class="stage-empty">
-        <span class="icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#video"/></svg></span>
+        <span class="icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#video"/></svg></span>
         <strong>Ready when you are</strong>
         <span id="stageHint">Your camera and your students will appear here once you start.</span>
       </div>
@@ -58,9 +58,27 @@
       </div>
     </div>
 
+    <div id="waitPanel" class="panel wait-panel">
+      <div class="wait-head">
+        <span class="wait-icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#clock"/></svg></span>
+        <div>
+          <h2>Waiting room</h2>
+          <p id="waitText" class="muted">Open it before class. Students can join early and see when you'll start.</p>
+        </div>
+      </div>
+      <div class="wait-row">
+        <div class="field">
+          <label class="label" for="startTime">Class starts at</label>
+          <input id="startTime" class="input" type="time" required />
+        </div>
+        <button id="openRoomBtn" class="btn btn-secondary" type="button">Open waiting room</button>
+        <button id="closeRoomBtn" class="btn btn-ghost" type="button" hidden>Close waiting room</button>
+      </div>
+    </div>
+
     <div id="invite" class="panel invite-panel" hidden>
       <h2>Invite students</h2>
-      <p class="muted" style="font-size:14px;">Your class is on the Spark homepage. You can also send this link directly.</p>
+      <p id="inviteText" class="muted" style="font-size:14px;">Your class is on the Spark homepage. You can also send this link directly.</p>
       <div class="invite">
         <label for="roomLink" class="visually-hidden">Student join link</label>
         <input id="roomLink" class="input" type="text" readonly />
@@ -72,13 +90,13 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202701011500"></script>
+<script src="./config.js?v=202701011600"></script>
 <script src="./supabase.js"></script>
-<script src="./auth.js?v=202701011500"></script>
+<script src="./auth.js?v=202701011600"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202701011500"></script>
-<script src="./media.js?v=202701011500"></script>
-<script src="./stage.js?v=202701011500"></script>
+<script src="./chat.js?v=202701011600"></script>
+<script src="./media.js?v=202701011600"></script>
+<script src="./stage.js?v=202701011600"></script>
 
 <script>
 let room;
@@ -98,6 +116,39 @@ const classDescEl = document.getElementById("classDesc");
 const editLink = document.getElementById("editLink");
 const viewerCount = document.getElementById("viewerCount");
 const mediaBar = document.getElementById("mediaBar");
+const inviteText = document.getElementById("inviteText");
+const waitPanel = document.getElementById("waitPanel");
+const waitText = document.getElementById("waitText");
+const startTimeInput = document.getElementById("startTime");
+const openRoomBtn = document.getElementById("openRoomBtn");
+const closeRoomBtn = document.getElementById("closeRoomBtn");
+
+// The class's state on the backend: null (not listed), "waiting" or "live",
+// and the start time students see in the waiting room (ms since 1970).
+let classStatus = null;
+let startsAt = null;
+
+function formatTime(ms) {
+  return ms ? new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "soon";
+}
+
+// The time picker's value as a moment: today, or tomorrow if that time
+// was more than an hour ago.
+function pickedTime() {
+  const [h, m] = (startTimeInput.value || "").split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  if (d.getTime() < Date.now() - 60 * 60 * 1000) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+
+// Start on the next half hour that's at least 10 minutes away.
+(function defaultStartTime() {
+  const d = new Date(Date.now() + 10 * 60 * 1000);
+  d.setMinutes(d.getMinutes() <= 30 ? 30 : 60, 0, 0);
+  startTimeInput.value = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+})();
 
 // The video stage and the "who's here" list (stage.js).
 const stage = SparkStage(videoContainer, {
@@ -108,16 +159,27 @@ const stage = SparkStage(videoContainer, {
 let teacherName = "You";
 
 // ready | connecting | live | ended
+// ready | waiting | connecting | live | ended
 function setState(state, message = "") {
-  const labels = { ready: "Ready", connecting: "Starting…", live: "Live", ended: "Ended" };
+  const labels = { ready: "Ready", waiting: "Waiting room open", connecting: "Starting…", live: "Live", ended: "Ended" };
   statusPill.textContent = labels[state];
-  statusPill.className = "status" + (state === "live" ? " status-live" : state === "connecting" ? " status-connecting" : "");
+  statusPill.className = "status" + (state === "live" ? " status-live" : state === "connecting" ? " status-connecting" : state === "waiting" ? " status-waiting" : "");
   startBtn.hidden = state === "live";
   startBtn.disabled = state === "connecting";
   startBtn.textContent = state === "ended" ? "Start again" : "Start class";
   leaveBtn.hidden = state !== "live";
-  invite.hidden = state !== "live";
-  editLink.hidden = state === "live" || state === "connecting";
+  invite.hidden = state !== "live" && state !== "waiting";
+  inviteText.textContent = state === "waiting"
+    ? "Your waiting room is on the Spark homepage. Send this link so students can join early."
+    : "Your class is on the Spark homepage. You can also send this link directly.";
+  editLink.hidden = state !== "ready" && state !== "ended";
+  // The waiting room panel: open it before class, or change the time while it's open.
+  waitPanel.hidden = state === "live" || state === "connecting";
+  openRoomBtn.hidden = state === "waiting";
+  closeRoomBtn.hidden = state !== "waiting";
+  waitText.textContent = state === "waiting"
+    ? `Open. Students see “Class will start at ${formatTime(startsAt)}”. Change the time below if plans move.`
+    : "Open it before class. Students can join early and see when you'll start.";
   status.textContent = message;
 }
 
@@ -186,6 +248,8 @@ async function registerClass() {
       title: info.title || "Live Class",
       desc: info.desc || "",
       classImage: await shrinkImage(info.classImage),
+      status: classStatus || "live",
+      startsAt,
     }),
   });
   if (!res.ok) {
@@ -221,7 +285,8 @@ function unlistClass() {
   endKey = null;
 }
 
-function endClass() {
+// Leave the video room and turn the camera off, but keep the class listed.
+function leaveRoom() {
   if (room) {
     room.disconnect();
     room = null;
@@ -231,8 +296,87 @@ function endClass() {
   SparkMedia.clear(mediaBar);
   stage.reset();
   SparkChat.detach();
-  unlistClass();
 }
+
+function endClass() {
+  leaveRoom();
+  unlistClass();
+  classStatus = null;
+}
+
+// Change the listed class (start time, or status "live").
+async function updateClass(changes) {
+  const res = await fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "X-End-Key": endKey },
+    body: JSON.stringify(changes),
+  });
+  // 404: the backend restarted and lost its list, so list the class again.
+  if (res.status === 404) return registerClass();
+  if (!res.ok) throw new Error("Couldn't update your class (HTTP " + res.status + ")");
+}
+
+function newRoom() {
+  roomName = "class-" + Date.now();
+  // Relative to this page, so it works on localhost and under a sub-path (GitHub Pages).
+  roomLinkEl.value = new URL(`join.html?room=${encodeURIComponent(roomName)}`, window.location.href).href;
+}
+
+// List the class, saying so if the backend is asleep instead of looking stuck.
+async function listClass() {
+  const slow = setTimeout(() => {
+    status.textContent = "Waking up the Spark server. The first class after a quiet spell can take up to a minute…";
+  }, 4000);
+  try {
+    await registerClass();
+  } finally {
+    clearTimeout(slow);
+  }
+  heartbeatTimer = setInterval(heartbeat, 30000);
+}
+
+// WAITING ROOM
+openRoomBtn.onclick = async () => {
+  const t = pickedTime();
+  if (!t) {
+    startTimeInput.setAttribute("aria-invalid", "true");
+    status.textContent = "Pick the time your class starts.";
+    startTimeInput.focus();
+    return;
+  }
+  startTimeInput.removeAttribute("aria-invalid");
+  setState("connecting", "Opening your waiting room…");
+  newRoom();
+  classStatus = "waiting";
+  startsAt = t;
+  try {
+    await listClass();
+  } catch (err) {
+    console.error("Open waiting room failed:", err);
+    classStatus = null;
+    setState("ready", "Couldn't open the waiting room: " + err.message);
+    return;
+  }
+  setState("waiting", "Waiting room open. Press Start class when you're ready to begin.");
+};
+
+startTimeInput.addEventListener("change", async () => {
+  if (classStatus !== "waiting") return;
+  const t = pickedTime();
+  if (!t) return;
+  startsAt = t;
+  try {
+    await updateClass({ startsAt });
+    setState("waiting", "Start time updated. Students now see " + formatTime(startsAt) + ".");
+  } catch (err) {
+    status.textContent = err.message;
+  }
+});
+
+closeRoomBtn.onclick = () => {
+  endClass();
+  setState("ready", "Waiting room closed.");
+};
 
 // Explain a failed start in words that say how to fix it on this device.
 function cameraHelp(err) {
@@ -265,6 +409,9 @@ function cameraHelp(err) {
 
 // START CLASS
 startBtn.onclick = async () => {
+  // Starting from an open waiting room keeps the same class and link; the
+  // students waiting there join as soon as it switches to live.
+  const fromWaiting = classStatus === "waiting" && !!endKey;
   try {
     setState("connecting", "Turning on your camera…");
     stage.reset();
@@ -274,25 +421,17 @@ startBtn.onclick = async () => {
     // class is listed.
     localTracks = await LivekitClient.createLocalTracks({ audio: true, video: true });
     stage.setLocal(localTracks, teacherName);
-    status.textContent = "Listing your class…";
-
-    roomName = "class-" + Date.now();
-    // Relative to this page, so it works on localhost and under a sub-path (GitHub Pages).
-    roomLinkEl.value = new URL(`join.html?room=${encodeURIComponent(roomName)}`, window.location.href).href;
 
     // List the class first: its private endKey is what lets this page
     // get the teacher token, and students can only join listed classes.
-    // If the backend was asleep, say so instead of looking stuck.
-    const slow = setTimeout(() => {
-      status.textContent = "Waking up the Spark server. The first class after a quiet spell can take up to a minute…";
-    }, 4000);
-    try {
-      await registerClass();
-    } finally {
-      clearTimeout(slow);
+    if (!fromWaiting) {
+      status.textContent = "Listing your class…";
+      newRoom();
+      classStatus = "live";
+      startsAt = null;
+      await listClass();
     }
     status.textContent = "Going live…";
-    heartbeatTimer = setInterval(heartbeat, 30000);
 
     const res = await fetch(
       `${SPARK_API}/token?room=${encodeURIComponent(roomName)}&role=teacher`,
@@ -317,11 +456,24 @@ startBtn.onclick = async () => {
     }
     SparkMedia.controls(mediaBar, localTracks, stage.render);
 
+    // You're in the room first, then students are let in.
+    if (fromWaiting) {
+      classStatus = "live";
+      await updateClass({ status: "live" });
+    }
+
     setState("live", "You're live. Students can find you on the homepage.");
   } catch (err) {
     console.error("Start class failed:", err);
-    endClass();
-    setState("ready", cameraHelp(err));
+    if (fromWaiting) {
+      // Keep the waiting room open so students aren't sent away.
+      leaveRoom();
+      classStatus = "waiting"; // the backend only switches to live as the last step
+      setState("waiting", cameraHelp(err));
+    } else {
+      endClass();
+      setState("ready", cameraHelp(err));
+    }
   }
 };
 
@@ -334,7 +486,7 @@ leaveBtn.onclick = () => {
 
 // Warn before closing the tab mid-class; closing still ends the listing.
 window.addEventListener("beforeunload", (e) => {
-  if (room) { e.preventDefault(); e.returnValue = ""; }
+  if (room || classStatus === "waiting") { e.preventDefault(); e.returnValue = ""; }
 });
 window.addEventListener("pagehide", unlistClass);
 

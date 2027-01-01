@@ -28,7 +28,19 @@ window.SparkStage = function (container, opts) {
   const audio = el("div", "stage-audio");
   strip.setAttribute("aria-label", "Other students");
   audio.hidden = true;
-  container.append(main, strip, audio);
+
+  // Phones block sound that doesn't start from a tap (for example when a
+  // student joins automatically from the waiting room). One tap fixes it.
+  const soundBtn = el("button", "sound-btn");
+  soundBtn.type = "button";
+  soundBtn.hidden = true;
+  soundBtn.innerHTML = `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#volume"/></svg>Tap to turn on sound`;
+  soundBtn.onclick = () => {
+    audio.querySelectorAll("audio").forEach((a) => a.play().catch(() => {}));
+    container.querySelectorAll("video").forEach((v) => v.play().catch(() => {}));
+    soundBtn.hidden = true;
+  };
+  container.append(main, strip, audio, soundBtn);
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -37,7 +49,7 @@ window.SparkStage = function (container, opts) {
     return e;
   }
 
-  const ICON = (name) => `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#${name}"/></svg>`;
+  const ICON = (name) => `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#${name}"/></svg>`;
 
   function micOffIcon() {
     const i = el("span", "mic-off");
@@ -253,6 +265,7 @@ window.SparkStage = function (container, opts) {
       ["participantConnected", "participantDisconnected", "trackSubscribed", "trackMuted",
         "trackUnmuted", "trackPublished", "trackUnpublished", "participantNameChanged"]
         .forEach((ev) => r.on(ev, redraw));
+      r.on("audioPlaybackChanged", (playing) => { if (room === r) soundBtn.hidden = !!playing; });
       r.on("trackUnsubscribed", (track) => {
         track.detach().forEach((e) => e.remove());
         redraw();
@@ -267,6 +280,7 @@ window.SparkStage = function (container, opts) {
       for (const t of tiles.values()) t.remove();
       tiles.clear();
       audio.replaceChildren();
+      soundBtn.hidden = true;
       main.removeAttribute("style");
       render();
     },

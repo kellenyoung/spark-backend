@@ -63,7 +63,7 @@ window.SparkChat = (function () {
   panel.setAttribute("aria-label", "Class chat");
   panel.setAttribute("role", "region");
   panel.innerHTML = `
-    <header><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011500#chat"/></svg>Class chat</header>
+    <header><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#chat"/></svg>Class chat</header>
     <div id="spark-chat-log" role="log" aria-live="polite" aria-label="Chat messages"><p class="note">Chat opens when the class starts.</p></div>
     <form>
       <input type="text" maxlength="${MAX_LEN}" placeholder="Say something…" aria-label="Chat message" disabled />
