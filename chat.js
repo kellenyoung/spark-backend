@@ -20,7 +20,7 @@ window.SparkChat = (function () {
       padding: 16px 20px; border-bottom: 1px solid #d8e5e6;
       font-family: "Poppins", sans-serif; font-size: 17px; font-weight: 600;
     }
-    #spark-chat header::before { content: "💬"; font-size: 16px; }
+    #spark-chat header .i { font-size: 19px; color: #1f6670; }
     #spark-chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     #spark-chat .msg {
       max-width: 85%; align-self: flex-start; padding: 9px 13px; border-radius: 16px 16px 16px 6px;
@@ -63,7 +63,7 @@ window.SparkChat = (function () {
   panel.setAttribute("aria-label", "Class chat");
   panel.setAttribute("role", "region");
   panel.innerHTML = `
-    <header>Class chat</header>
+    <header><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#chat"/></svg>Class chat</header>
     <div id="spark-chat-log" role="log" aria-live="polite" aria-label="Chat messages"><p class="note">Chat opens when the class starts.</p></div>
     <form>
       <input type="text" maxlength="${MAX_LEN}" placeholder="Say something…" aria-label="Chat message" disabled />
@@ -142,7 +142,7 @@ window.SparkChat = (function () {
   return {
     attach(r) {
       room = r;
-      log.innerHTML = '<p class="note">You\'re connected. Say hello 👋</p>';
+      log.innerHTML = '<p class="note">You\'re connected. Say hello.</p>';
       room.on(LivekitClient.RoomEvent.DataReceived, onData);
       setEnabled(true);
       input.focus();

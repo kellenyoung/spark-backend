@@ -54,6 +54,16 @@ const MAX_IMAGE_CHARS = 400 * 1024;
 
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+// A class opens as a waiting room ("waiting") or goes straight to "live".
+// startsAt is the time the teacher says they'll start (ms since 1970), shown
+// to students in the waiting room. Only accepted from an hour ago to a day ahead.
+function startTime(v) {
+  const t = Number(v);
+  if (!Number.isFinite(t)) return null;
+  const now = Date.now();
+  return t > now - 60 * 60 * 1000 && t < now + 24 * 60 * 60 * 1000 ? Math.round(t) : null;
+}
+
 function pruneStale() {
   const cutoff = Date.now() - STALE_MS;
   for (const [room, c] of liveClasses) {
@@ -115,12 +125,16 @@ async function approvedTeacher(req, res) {
   }
 }
 
-// List live classes, newest first.
+// List classes: live ones first (newest first), then waiting rooms (soonest first).
 app.get("/classes", (req, res) => {
   pruneStale();
   const list = [...liveClasses.values()]
     .map((c) => c.info)
-    .sort((x, y) => y.startedAt - x.startedAt);
+    .sort((x, y) => {
+      if ((x.status === "waiting") !== (y.status === "waiting")) return x.status === "waiting" ? 1 : -1;
+      if (x.status === "waiting") return (x.startsAt || Infinity) - (y.startsAt || Infinity);
+      return y.startedAt - x.startedAt;
+    });
   res.json(list);
 });
 
@@ -152,6 +166,8 @@ app.post("/classes", async (req, res) => {
     desc: text(body.desc, 500),
     teacherName: teacher.name,
     classImage,
+    status: body.status === "waiting" ? "waiting" : "live",
+    startsAt: startTime(body.startsAt),
     startedAt: Date.now(),
   };
   const endKey = crypto.randomBytes(24).toString("hex");
@@ -159,7 +175,22 @@ app.post("/classes", async (req, res) => {
   res.status(201).json({ endKey });
 });
 
-// Teacher's page pings this every 30s while the class is live.
+// Teacher changes the start time, or starts a class from its waiting room.
+// Body: { startsAt?: number, status?: "live" }
+app.patch("/classes/:room", (req, res) => {
+  const c = findWithKey(req, res);
+  if (!c) return;
+  const body = req.body || {};
+  if ("startsAt" in body) c.info.startsAt = startTime(body.startsAt);
+  if (body.status === "live" && c.info.status !== "live") {
+    c.info.status = "live";
+    c.info.startedAt = Date.now();
+  }
+  c.lastSeen = Date.now();
+  res.json(c.info);
+});
+
+// Teacher's page pings this every 30s while the class is listed.
 app.post("/classes/:room/heartbeat", (req, res) => {
   const c = findWithKey(req, res);
   if (!c) return;
@@ -178,7 +209,8 @@ app.delete("/classes/:room", (req, res) => {
 // ---- Tokens -------------------------------------------------------------
 // Teacher: GET /token?room=R&role=teacher with the class's X-End-Key header.
 //   Only the page that registered the class gets the "teacher" identity.
-// Student: GET /token?room=R&name=Maya. The class must be live. The server
+// Student: GET /token?room=R&name=Maya. The class must be live (409 while
+//   it's still a waiting room). The server
 //   picks a random identity; the name is only a display name.
 const MAX_NAME = 40;
 
@@ -213,6 +245,10 @@ app.get("/token", async (req, res) => {
 
     const c = liveClasses.get(room);
     if (!c) return res.status(404).json({ error: "Class isn't live" });
+    // Waiting room: students wait on the join page until the teacher starts.
+    if (c.info.status === "waiting") {
+      return res.status(409).json({ error: "Class hasn't started", waiting: true, startsAt: c.info.startsAt });
+    }
 
     const name = text(req.query.name, MAX_NAME).replace(/[\u0000-\u001f\u007f]/g, "");
     if (!name) return res.status(400).json({ error: "Name required" });
