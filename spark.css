@@ -435,6 +435,25 @@ a.class-card:hover .class-thumb img { transform: scale(1.04); }
 }
 .stage video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: #000; }
 .stage audio { display: none; }
+/* Camera switched off: hide the last frame and show a camera-off tile. */
+.stage video.is-off {
+  object-position: 200vw 0;
+  background: #1b3a40 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9c3c7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18'/%3E%3Cpath d='M10.5 6H14a2 2 0 0 1 2 2v3.5l5-3v7'/%3E%3Cpath d='M16 16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2'/%3E%3C/svg%3E") center / 56px no-repeat;
+}
+
+/* Mic and camera toggles */
+.media-bar { display: flex; gap: 8px; }
+.media-bar[hidden] { display: none; }
+.media-btn {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--border-strong); border-radius: 99px; background: var(--surface);
+  color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.media-btn:hover { border-color: var(--text-3); }
+.media-btn.off { background: #fbe4dc; border-color: #e7b2a0; color: #9b3a1c; }
+.media-btn:disabled { opacity: 0.6; cursor: wait; }
+.media-btn:focus-visible { outline: 3px solid var(--green-2); outline-offset: 2px; }
 .stage-empty {
   grid-column: 1 / -1; display: grid; place-content: center; justify-items: center; gap: 8px;
   min-height: 400px; padding: 24px; text-align: center; color: #a9c3c7; font-size: 15px;

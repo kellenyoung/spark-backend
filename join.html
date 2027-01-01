@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011200" />
-  <script src="./ui.js?v=202701011200"></script>
+  <link rel="stylesheet" href="spark.css?v=202701011300" />
+  <script src="./ui.js?v=202701011300"></script>
 </head>
 <body>
 
@@ -73,6 +73,7 @@
       </div>
       <div class="studio-controls">
         <span class="status status-live">Live</span>
+        <div id="mediaBar" class="media-bar" role="group" aria-label="Your mic and camera" hidden></div>
         <button id="leaveBtn" class="btn btn-secondary btn-sm" type="button">Leave class</button>
       </div>
     </div>
@@ -88,9 +89,10 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202701011200"></script>
+<script src="./config.js?v=202701011300"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202701011200"></script>
+<script src="./chat.js?v=202701011300"></script>
+<script src="./media.js?v=202701011300"></script>
 
 <script>
 let room;
@@ -189,9 +191,10 @@ async function joinRoom(name) {
 
     // Receive others. Listen before connecting: the teacher's camera is
     // usually already live, and its track arrives during connect().
-    roomInstance.on("trackSubscribed", (track) => {
-      container.appendChild(track.attach());
+    roomInstance.on("trackSubscribed", (track, publication) => {
+      container.appendChild(SparkMedia.attach(track, publication));
     });
+    SparkMedia.watch(roomInstance);
     // Remove someone's video/audio when they leave or stop sharing.
     roomInstance.on("trackUnsubscribed", (track) => {
       track.detach().forEach((el) => el.remove());
@@ -218,6 +221,7 @@ async function joinRoom(name) {
         // Show your own camera, but never play your own microphone (echo).
         if (track.kind === "video") container.appendChild(track.attach());
       }
+      SparkMedia.controls(document.getElementById("mediaBar"), tracks);
     } catch (err) {
       console.warn("Camera/mic unavailable:", err);
       studioNote.textContent = "Your camera and mic are off (not allowed in this browser). You can still watch and chat.";
@@ -233,6 +237,7 @@ function leave(message) {
   clearTimeout(retryTimer);
   if (room) { room.disconnect(); room = null; }
   SparkChat.detach();
+  SparkMedia.clear(document.getElementById("mediaBar"));
   container.querySelectorAll("video, audio").forEach((el) => el.remove());
   showLobby(message, { form: false, ended: true });
 }

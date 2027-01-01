@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011200" />
-  <script src="./ui.js?v=202701011200"></script>
+  <link rel="stylesheet" href="spark.css?v=202701011300" />
+  <script src="./ui.js?v=202701011300"></script>
 </head>
 <body>
 
@@ -50,6 +50,7 @@
     <div class="studio-bar">
       <span id="status" class="muted" aria-live="polite"></span>
       <div class="studio-controls">
+        <div id="mediaBar" class="media-bar" role="group" aria-label="Your mic and camera" hidden></div>
         <button id="startBtn" class="btn btn-primary btn-lg" type="button" disabled>Start class</button>
         <button id="leaveBtn" class="btn btn-danger" type="button" hidden>End class</button>
       </div>
@@ -69,11 +70,12 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202701011200"></script>
+<script src="./config.js?v=202701011300"></script>
 <script src="./supabase.js"></script>
-<script src="./auth.js?v=202701011200"></script>
+<script src="./auth.js?v=202701011300"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202701011200"></script>
+<script src="./chat.js?v=202701011300"></script>
+<script src="./media.js?v=202701011300"></script>
 
 <script>
 let room;
@@ -92,6 +94,7 @@ const classTitleEl = document.getElementById("classTitle");
 const classDescEl = document.getElementById("classDesc");
 const editLink = document.getElementById("editLink");
 const viewerCount = document.getElementById("viewerCount");
+const mediaBar = document.getElementById("mediaBar");
 
 // How many students are in the room (everyone except the teacher).
 function updateViewers() {
@@ -226,6 +229,7 @@ function endClass() {
   }
   localTracks.forEach((t) => t.stop());
   localTracks = [];
+  SparkMedia.clear(mediaBar);
   SparkChat.detach();
   unlistClass();
   clearStage();
@@ -303,9 +307,10 @@ startBtn.onclick = async () => {
     const roomInstance = new LivekitClient.Room();
 
     // Students' video/audio. Listen before connecting so nothing is missed.
-    roomInstance.on("trackSubscribed", (track) => {
-      videoContainer.appendChild(track.attach());
+    roomInstance.on("trackSubscribed", (track, publication) => {
+      videoContainer.appendChild(SparkMedia.attach(track, publication));
     });
+    SparkMedia.watch(roomInstance);
     roomInstance.on("trackUnsubscribed", (track) => {
       track.detach().forEach((el) => el.remove());
     });
@@ -322,6 +327,7 @@ startBtn.onclick = async () => {
     for (const track of localTracks) {
       await room.localParticipant.publishTrack(track);
     }
+    SparkMedia.controls(mediaBar, localTracks);
 
     setState("live", "You're live. Students can find you on the homepage.");
   } catch (err) {
