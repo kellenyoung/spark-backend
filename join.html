@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011700" />
-  <script src="./ui.js?v=202701011700"></script>
+  <link rel="stylesheet" href="spark.css?v=202701021000" />
+  <script src="./ui.js?v=202701021000"></script>
 </head>
 <body>
 
@@ -44,6 +44,19 @@
     <p id="taughtBy" class="card-subtitle" style="margin-bottom:8px;"></p>
     <p id="lobbyDesc" class="muted" style="margin-bottom:8px;"></p>
 
+    <!-- Scheduled class, before it starts -->
+    <div id="schedCard" class="sched-card" hidden>
+      <span class="sched-icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#clock"/></svg></span>
+      <div>
+        <p class="sched-when" id="schedWhen"></p>
+        <p class="sched-until" id="schedUntil"></p>
+        <div class="cal-row">
+          <a id="calGoogle" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Add to Google Calendar</a>
+          <button id="calIcs" class="btn btn-secondary btn-sm" type="button">Apple / Outlook</button>
+        </div>
+      </div>
+    </div>
+
     <form id="nameForm" novalidate style="margin-top:22px;">
       <div class="field">
         <label class="label" for="nameInput">Your first name</label>
@@ -62,7 +75,7 @@
       <p class="wait-label">Class will start at</p>
       <p class="wait-time" id="waitTime" aria-live="polite">soon</p>
       <p class="wait-sub" id="waitSub"></p>
-      <p class="wait-note"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#clock"/></svg><span id="waitNote">Keep this page open. You'll join automatically when your teacher starts.</span></p>
+      <p class="wait-note"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#clock"/></svg><span id="waitNote">Keep this page open. You'll join automatically when your teacher starts.</span></p>
       <button id="leaveWaitBtn" class="btn btn-ghost btn-sm" type="button">Leave waiting room</button>
     </div>
 
@@ -91,7 +104,7 @@
     <div id="roster" class="roster" hidden></div>
     <div id="video-container" class="stage">
       <div class="stage-empty">
-        <span class="icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#video"/></svg></span>
+        <span class="icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#video"/></svg></span>
         <strong>Connecting to your teacher</strong>
         <span>Video will appear here in a moment.</span>
       </div>
@@ -100,11 +113,12 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202701011700"></script>
+<script src="./config.js?v=202701021000"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202701011700"></script>
-<script src="./media.js?v=202701011700"></script>
-<script src="./stage.js?v=202701011700"></script>
+<script src="./chat.js?v=202701021000"></script>
+<script src="./media.js?v=202701021000"></script>
+<script src="./stage.js?v=202701021000"></script>
+<script src="./invite.js?v=202701021000"></script>
 
 <script>
 let room;
@@ -121,6 +135,7 @@ const joinStatus = document.getElementById("joinStatus");
 const studioNote = document.getElementById("studioNote");
 let teacherName = "";
 let classStartsAt = null;
+let scheduled = null; // a scheduled class's details (Supabase), before it goes live
 
 function formatTime(ms) {
   return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -133,6 +148,7 @@ const waitRoom = document.getElementById("waitRoom");
 let waitTick = null;
 
 function showWaiting(startsAt) {
+  document.getElementById("schedCard").hidden = true;
   classStartsAt = startsAt || null;
   nameForm.hidden = true;
   joinStatus.textContent = "";
@@ -154,8 +170,14 @@ function updateCountdown() {
     return;
   }
   timeEl.textContent = formatTime(classStartsAt);
+  // Another day: say which ("Class will start tomorrow at", "... on Saturday at").
+  const start = new Date(classStartsAt), today = new Date();
+  const dayDiff = Math.round((new Date(start).setHours(0, 0, 0, 0) - new Date(today).setHours(0, 0, 0, 0)) / 864e5);
+  document.querySelector(".wait-label").textContent = dayDiff <= 0 ? "Class will start at"
+    : dayDiff === 1 ? "Class will start tomorrow at"
+    : `Class will start on ${start.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })} at`;
   const mins = Math.ceil((classStartsAt - Date.now()) / 60000);
-  subEl.textContent = mins > 60 ? `in ${Math.floor(mins / 60)} h ${mins % 60} min`
+  subEl.textContent = mins > 60 ? SparkInvite.until(new Date(classStartsAt).toISOString())
     : mins > 1 ? `in ${mins} minutes`
     : mins === 1 ? "in 1 minute"
     : "Starting any moment now";
@@ -165,6 +187,7 @@ function hideWaiting() {
   clearInterval(waitTick);
   waitTick = null;
   waitRoom.hidden = true;
+  if (scheduled) document.getElementById("schedCard").hidden = false;
 }
 
 document.getElementById("leaveWaitBtn").onclick = () => {
@@ -202,11 +225,53 @@ function showClassInfo(info) {
   if (info?.classImage) document.getElementById("lobbyImg").src = info.classImage;
   document.title = title + " · Spark";
 }
+// A scheduled class's invite link (room "c-<id>"): before the teacher opens
+// it, its details come from Supabase.
+const scheduledId = (/^c-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.exec(roomName || "") || [])[1];
+
+async function loadScheduled() {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/spark_classes?id=eq.${scheduledId}&select=id,title,description,teacher_name,starts_at,duration_minutes,class_image`,
+      { headers: { apikey: SUPABASE_ANON_KEY } }
+    );
+    const rows = res.ok ? await res.json() : [];
+    if (!rows[0]) {
+      showLobby("This class has been cancelled or the link is wrong. Ask your teacher for a new link.", { form: false, ended: true });
+      return;
+    }
+    scheduled = rows[0];
+    showClassInfo({
+      title: scheduled.title,
+      desc: scheduled.description,
+      teacherName: scheduled.teacher_name,
+      classImage: /^data:image\//.test(scheduled.class_image || "") ? scheduled.class_image : "",
+    });
+    document.getElementById("lobbyEyebrow").textContent = "Upcoming class";
+    document.getElementById("schedWhen").textContent = SparkInvite.when(scheduled.starts_at);
+    document.getElementById("calGoogle").href = SparkInvite.googleUrl(scheduled);
+    document.getElementById("calIcs").onclick = () => SparkInvite.downloadIcs(scheduled);
+    showSchedCard();
+    setInterval(showSchedCard, 30000);
+  } catch {
+    /* offline: the normal "not live yet" flow still works */
+  }
+}
+function showSchedCard() {
+  if (!scheduled) return;
+  document.getElementById("schedUntil").textContent = "Starts " + SparkInvite.until(scheduled.starts_at);
+  // Only on the lobby's name form, not while waiting or in class.
+  document.getElementById("schedCard").hidden = !waitRoom.hidden || lobby.hidden || nameForm.hidden;
+}
+
 if (roomName) {
   fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}`)
     .then((res) => (res.ok ? res.json() : null))
-    .then((info) => info && showClassInfo(info))
-    .catch(() => {});
+    .then((info) => {
+      if (info) showClassInfo(info);
+      else if (scheduledId) loadScheduled();
+    })
+    .catch(() => { if (scheduledId) loadScheduled(); });
 }
 
 // Ask for a name before joining; remember it for next time.
@@ -221,6 +286,7 @@ function showLobby(message, { form = true, ended = false } = {}) {
   joinBtn.textContent = "Join class";
   joinStatus.textContent = message;
   document.getElementById("ended").hidden = !ended;
+  if (ended || !form) document.getElementById("schedCard").hidden = true;
 }
 
 if (!roomName) {
@@ -256,6 +322,12 @@ async function joinRoom(name) {
       const info = await res.json().catch(() => ({}));
       showWaiting(info.startsAt);
       retryTimer = setTimeout(() => joinRoom(name), 5000);
+      return;
+    }
+    if (res.status === 404 && scheduled) {
+      // A scheduled class the teacher hasn't opened yet: wait here for it.
+      showWaiting(new Date(scheduled.starts_at).getTime());
+      retryTimer = setTimeout(() => joinRoom(name), 10000);
       return;
     }
     if (res.status === 404) {

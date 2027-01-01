@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701011700" />
-  <script src="./ui.js?v=202701011700"></script>
+  <link rel="stylesheet" href="spark.css?v=202701021000" />
+  <script src="./ui.js?v=202701021000"></script>
 </head>
 <body>
 
@@ -43,7 +43,7 @@
 
     <div id="video-container" class="stage">
       <div class="stage-empty">
-        <span class="icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#video"/></svg></span>
+        <span class="icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#video"/></svg></span>
         <strong>Ready when you are</strong>
         <span id="stageHint">Your camera and your students will appear here once you start.</span>
       </div>
@@ -60,7 +60,7 @@
 
     <div id="waitPanel" class="panel wait-panel">
       <div class="wait-head">
-        <span class="wait-icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#clock"/></svg></span>
+        <span class="wait-icon"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#clock"/></svg></span>
         <div>
           <h2>Waiting room</h2>
           <p id="waitText" class="muted">Open it before class. Students can join early and see when you'll start.</p>
@@ -90,13 +90,13 @@
   <aside id="chat-slot" aria-label="Class chat"></aside>
 </main>
 
-<script src="./config.js?v=202701011700"></script>
+<script src="./config.js?v=202701021000"></script>
 <script src="./supabase.js"></script>
-<script src="./auth.js?v=202701011700"></script>
+<script src="./auth.js?v=202701021000"></script>
 <script src="./livekit-client.js"></script>
-<script src="./chat.js?v=202701011700"></script>
-<script src="./media.js?v=202701011700"></script>
-<script src="./stage.js?v=202701011700"></script>
+<script src="./chat.js?v=202701021000"></script>
+<script src="./media.js?v=202701021000"></script>
+<script src="./stage.js?v=202701021000"></script>
 
 <script>
 let room;
@@ -127,6 +127,8 @@ const closeRoomBtn = document.getElementById("closeRoomBtn");
 // and the start time students see in the waiting room (ms since 1970).
 let classStatus = null;
 let startsAt = null;
+let scheduledStart = null; // a scheduled class's start time (ms), and as HH:MM
+let scheduledHHMM = "";
 
 function formatTime(ms) {
   return ms ? new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "soon";
@@ -135,6 +137,8 @@ function formatTime(ms) {
 // The time picker's value as a moment: today, or tomorrow if that time
 // was more than an hour ago.
 function pickedTime() {
+  // A scheduled class keeps its real date while the picker still shows its time.
+  if (scheduledStart && startTimeInput.value === scheduledHHMM) return scheduledStart;
   const [h, m] = (startTimeInput.value || "").split(":").map(Number);
   if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
   const d = new Date();
@@ -195,6 +199,35 @@ document.getElementById("signOutBtn").onclick = () => SparkAuth.signOut();
 
 // Class details from the Create page.
 const classData = JSON.parse(localStorage.getItem("currentClass"));
+
+// Opened from "Start" on a scheduled class (golive.html?class=<id>): load it
+// from Supabase and teach it in its own room, so the invite link works.
+const scheduledId = (() => {
+  const id = new URLSearchParams(location.search).get("class") || "";
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id) ? id : null;
+})();
+if (scheduledId) {
+  SparkAuth.client
+    .from("spark_classes")
+    .select("title, description, starts_at, class_image")
+    .eq("id", scheduledId)
+    .maybeSingle()
+    .then(({ data }) => {
+      if (!data) { status.textContent = "Couldn't find that scheduled class. Go back and try again."; return; }
+      localStorage.setItem("currentClass", JSON.stringify({
+        title: data.title, desc: data.description, classImage: data.class_image || "",
+      }));
+      classTitleEl.textContent = data.title;
+      classDescEl.textContent = data.description || "";
+      document.title = data.title + " · Spark";
+      const d = new Date(data.starts_at);
+      scheduledHHMM = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      // The backend only shows start times within the next day; later ones read "soon".
+      scheduledStart = d.getTime() < Date.now() + 24 * 60 * 60 * 1000 ? d.getTime() : null;
+      startTimeInput.value = scheduledHHMM;
+      roomLinkEl.value = new URL(`join.html?room=c-${scheduledId}`, location.href).href;
+    });
+}
 classTitleEl.textContent = classData?.title || "Live Class";
 classDescEl.textContent = classData?.desc || "";
 document.title = (classData?.title || "Studio") + " · Spark";
@@ -317,7 +350,8 @@ async function updateClass(changes) {
 }
 
 function newRoom() {
-  roomName = "class-" + Date.now();
+  // A scheduled class always uses its own room, which its invite link points to.
+  roomName = scheduledId ? "c-" + scheduledId : "class-" + Date.now();
   // Relative to this page, so it works on localhost and under a sub-path (GitHub Pages).
   roomLinkEl.value = new URL(`join.html?room=${encodeURIComponent(roomName)}`, window.location.href).href;
 }

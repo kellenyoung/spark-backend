@@ -53,7 +53,7 @@ window.SparkAuth = (function () {
         </div></header>
         <main class="container" style="max-width:520px; padding-top:8vh; padding-bottom:64px;">
           <div class="card card-elevated center">
-            <div class="icon-circle"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#sprout"/></svg></div>
+            <div class="icon-circle"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#sprout"/></svg></div>
             <h1 class="card-title">You're on the list</h1>
             <p class="muted" style="margin:10px 0 28px;">
               Your teacher account is waiting for approval. Once the Spark team
