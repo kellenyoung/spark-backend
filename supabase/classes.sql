@@ -89,3 +89,81 @@ grant select on public.spark_classes to authenticated;
 grant insert (title, description, starts_at, duration_minutes, class_image) on public.spark_classes to authenticated;
 grant update (title, description, starts_at, duration_minutes, class_image) on public.spark_classes to authenticated;
 grant delete on public.spark_classes to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- RSVPs: students tap "Save my spot" on the invite page so the teacher knows
+-- who's coming. No account needed. A student's browser keeps a random key,
+-- which is the only way to change or cancel that RSVP. Only the class's
+-- teacher can read the names; nobody can read them through the public API.
+
+create table if not exists public.spark_rsvps (
+  id uuid primary key default gen_random_uuid(),
+  class_id uuid not null references public.spark_classes (id) on delete cascade,
+  device_key uuid not null,
+  name text not null check (char_length(name) between 1 and 40),
+  created_at timestamptz not null default now(),
+  unique (class_id, device_key)
+);
+
+create index if not exists spark_rsvps_class on public.spark_rsvps (class_id, created_at);
+
+alter table public.spark_rsvps enable row level security;
+
+-- Teachers see the RSVPs for their own classes.
+drop policy if exists "Teachers see RSVPs for their classes" on public.spark_rsvps;
+create policy "Teachers see RSVPs for their classes"
+  on public.spark_rsvps for select
+  to authenticated
+  using (exists (
+    select 1 from public.spark_classes c
+    where c.id = class_id and c.teacher_id = (select auth.uid())
+  ));
+
+revoke all on public.spark_rsvps from anon, authenticated;
+grant select on public.spark_rsvps to authenticated;
+
+-- Save (or rename) a spot. Only for classes that haven't finished, and at
+-- most 500 per class, so a shared link can't be flooded without limit.
+create or replace function public.spark_rsvp(p_class uuid, p_key uuid, p_name text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  clean text := left(btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g')), 40);
+begin
+  if clean = '' or p_key is null then
+    raise exception 'A name is needed' using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from public.spark_classes c
+    where c.id = p_class
+      and c.starts_at + make_interval(mins => c.duration_minutes) > now()
+  ) then
+    raise exception 'Class not found' using errcode = 'P0002';
+  end if;
+  if (select count(*) from public.spark_rsvps r where r.class_id = p_class) >= 500
+     and not exists (select 1 from public.spark_rsvps r where r.class_id = p_class and r.device_key = p_key) then
+    raise exception 'This class is full' using errcode = '53400';
+  end if;
+  insert into public.spark_rsvps (class_id, device_key, name)
+  values (p_class, p_key, clean)
+  on conflict (class_id, device_key) do update set name = excluded.name;
+end;
+$$;
+
+-- Cancel a spot (only with the same browser key that saved it).
+create or replace function public.spark_unrsvp(p_class uuid, p_key uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from public.spark_rsvps where class_id = p_class and device_key = p_key;
+$$;
+
+revoke all on function public.spark_rsvp(uuid, uuid, text) from public;
+revoke all on function public.spark_unrsvp(uuid, uuid) from public;
+grant execute on function public.spark_rsvp(uuid, uuid, text) to anon, authenticated;
+grant execute on function public.spark_unrsvp(uuid, uuid) to anon, authenticated;

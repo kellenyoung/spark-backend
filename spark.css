@@ -967,3 +967,18 @@ button.rail-item[aria-pressed="true"] { background: rgba(255, 255, 255, 0.22); }
 .sched-icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--surface); color: var(--green); font-size: 21px; }
 .sched-when { margin: 0; font-weight: 600; color: var(--text); line-height: 1.35; }
 .sched-until { margin: 2px 0 12px; font-size: 14px; color: var(--green); font-weight: 600; }
+
+/* RSVPs */
+.up-going { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 0; border-radius: 99px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.up-going .i { color: var(--green); }
+.up-going.none { color: var(--text-3, var(--text-2)); font-weight: 500; }
+.up-going:hover { box-shadow: var(--shadow-sm); }
+.going { padding: 14px 16px; border-radius: 14px; background: var(--surface-2); }
+.going-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-weight: 700; color: var(--text); }
+.going-head .i { color: var(--green); }
+.going p.muted { margin: 0; font-size: 14px; line-height: 1.5; }
+.going-line { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-weight: 600; color: var(--green); }
+.rsvp-done { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.45; }
+.rsvp-done > .i { flex: none; margin-top: 2px; color: var(--green); font-size: 18px; }
+.rsvp-hint { margin: 10px 0 0; text-align: center; }
+.link-btn { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--text-2); text-decoration: underline; cursor: pointer; }

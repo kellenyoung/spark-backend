@@ -64,6 +64,7 @@
         <div>
           <h2>Waiting room</h2>
           <p id="waitText" class="muted">Open it before class. Students can join early and see when you'll start.</p>
+          <p id="goingLine" class="going-line" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#users"/></svg><span></span></p>
         </div>
       </div>
       <div class="wait-row">
@@ -227,6 +228,19 @@ if (scheduledId) {
       startTimeInput.value = scheduledHHMM;
       roomLinkEl.value = new URL(`join.html?room=c-${scheduledId}`, location.href).href;
     });
+  // How many saved a spot through the invite link.
+  const loadGoing = async () => {
+    const { data } = await SparkAuth.client.from("spark_rsvps").select("name").eq("class_id", scheduledId);
+    const line = document.getElementById("goingLine");
+    if (!data || !data.length) { line.hidden = true; return; }
+    line.hidden = false;
+    line.querySelector("span").textContent = data.length === 1
+      ? `${data[0].name} said they're coming`
+      : `${data.length} people said they're coming`;
+    line.title = data.map((r) => r.name).join(", ");
+  };
+  loadGoing();
+  setInterval(() => { if (!document.hidden && !waitPanel.hidden) loadGoing(); }, 60000);
 }
 classTitleEl.textContent = classData?.title || "Live Class";
 classDescEl.textContent = classData?.desc || "";

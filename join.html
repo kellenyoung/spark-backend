@@ -54,6 +54,7 @@
           <a id="calGoogle" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Add to Google Calendar</a>
           <button id="calIcs" class="btn btn-secondary btn-sm" type="button">Apple / Outlook</button>
         </div>
+        <p id="rsvpDone" class="rsvp-done" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#check-circle"/></svg><span><span id="rsvpText"></span> <button id="rsvpUndo" type="button" class="link-btn">Can't make it?</button></span></p>
       </div>
     </div>
 
@@ -63,6 +64,7 @@
         <input id="nameInput" class="input" type="text" maxlength="40" placeholder="How the class will see you" autocomplete="given-name" required />
       </div>
       <button id="joinBtn" type="submit" class="btn btn-primary btn-block btn-lg">Join class</button>
+      <p id="rsvpHint" class="hint rsvp-hint" hidden></p>
       <ul class="checklist" style="margin-top:22px;">
         <li>Your browser will ask to use your camera and mic</li>
         <li>Rather not be seen? Say no and you can still watch and chat</li>
@@ -136,6 +138,7 @@ const studioNote = document.getElementById("studioNote");
 let teacherName = "";
 let classStartsAt = null;
 let scheduled = null; // a scheduled class's details (Supabase), before it goes live
+let lobbyClosed = false; // the lobby shows a final message (ended, cancelled): no form
 
 function formatTime(ms) {
   return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -187,7 +190,7 @@ function hideWaiting() {
   clearInterval(waitTick);
   waitTick = null;
   waitRoom.hidden = true;
-  if (scheduled) document.getElementById("schedCard").hidden = false;
+  if (scheduled) showSchedCard();
 }
 
 document.getElementById("leaveWaitBtn").onclick = () => {
@@ -261,8 +264,75 @@ function showSchedCard() {
   if (!scheduled) return;
   document.getElementById("schedUntil").textContent = "Starts " + SparkInvite.until(scheduled.starts_at);
   // Only on the lobby's name form, not while waiting or in class.
-  document.getElementById("schedCard").hidden = !waitRoom.hidden || lobby.hidden || nameForm.hidden;
+  document.getElementById("schedCard").hidden = !waitRoom.hidden || lobby.hidden || lobbyClosed;
+  updateRsvp();
 }
+
+// ---- RSVP: "Save my spot" before a scheduled class ---------------------------
+// More than 15 minutes out, the form saves a spot (the teacher sees who's
+// coming) instead of joining. Closer to the time, it joins as usual.
+const rsvpKey = () => "sparkRsvp:" + scheduledId;
+const rsvpName = () => (scheduledId ? localStorage.getItem(rsvpKey()) : null);
+const farAway = () => !!scheduled && new Date(scheduled.starts_at) - Date.now() > 15 * 60 * 1000;
+function deviceKey() {
+  let key = localStorage.getItem("sparkDevice");
+  if (!key) {
+    key = crypto.randomUUID();
+    localStorage.setItem("sparkDevice", key);
+  }
+  return key;
+}
+function updateRsvp() {
+  if (!scheduled) return;
+  const going = rsvpName();
+  document.getElementById("rsvpDone").hidden = !going;
+  if (going) {
+    document.getElementById("rsvpText").textContent =
+      `You're on the list, ${going}.` + (farAway() ? " Come back to this link at class time." : "");
+  }
+  // Leave the form alone while joining, waiting or showing a final message.
+  if (lobbyClosed || lobby.hidden || !waitRoom.hidden || joinBtn.disabled) return;
+  const far = farAway();
+  nameForm.hidden = far && !!going;
+  joinBtn.textContent = far ? "Save my spot" : "Join class";
+  const hint = document.getElementById("rsvpHint");
+  hint.hidden = !far;
+  hint.textContent = `${scheduled.teacher_name || "Your teacher"} will see that you're coming. No account needed.`;
+}
+async function rsvpCall(fn, body) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${fn}: HTTP ${res.status}`);
+}
+async function saveSpot(name) {
+  joinBtn.disabled = true;
+  joinBtn.textContent = "Saving…";
+  try {
+    await rsvpCall("spark_rsvp", { p_class: scheduled.id, p_key: deviceKey(), p_name: name });
+    localStorage.setItem(rsvpKey(), name);
+    localStorage.setItem("sparkName", name);
+    joinStatus.textContent = "";
+  } catch (err) {
+    console.warn("RSVP failed:", err);
+    joinStatus.textContent = "Couldn't save your spot. Check your connection and try again.";
+  }
+  joinBtn.disabled = false;
+  updateRsvp();
+}
+document.getElementById("rsvpUndo").onclick = async () => {
+  try {
+    await rsvpCall("spark_unrsvp", { p_class: scheduled.id, p_key: deviceKey() });
+    localStorage.removeItem(rsvpKey());
+    joinStatus.textContent = "No problem. Your spot is cancelled.";
+  } catch (err) {
+    console.warn("Cancel RSVP failed:", err);
+    joinStatus.textContent = "Couldn't cancel. Check your connection and try again.";
+  }
+  updateRsvp();
+};
 
 if (roomName) {
   fetch(`${SPARK_API}/classes/${encodeURIComponent(roomName)}`)
@@ -285,8 +355,10 @@ function showLobby(message, { form = true, ended = false } = {}) {
   joinBtn.disabled = false;
   joinBtn.textContent = "Join class";
   joinStatus.textContent = message;
+  lobbyClosed = ended || !form;
   document.getElementById("ended").hidden = !ended;
   if (ended || !form) document.getElementById("schedCard").hidden = true;
+  if (scheduled) showSchedCard();
 }
 
 if (!roomName) {
@@ -298,12 +370,13 @@ nameForm.addEventListener("submit", (e) => {
   const name = nameInput.value.trim();
   if (!name) {
     nameInput.setAttribute("aria-invalid", "true");
-    joinStatus.textContent = "Enter your name to join.";
+    joinStatus.textContent = farAway() ? "Enter your first name to save your spot." : "Enter your name to join.";
     nameInput.focus();
     return;
   }
   nameInput.removeAttribute("aria-invalid");
-  joinRoom(name);
+  if (farAway()) saveSpot(name);
+  else joinRoom(name);
 });
 
 let retryTimer = null;
