@@ -34,7 +34,7 @@ window.SparkStage = function (container, opts) {
   const soundBtn = el("button", "sound-btn");
   soundBtn.type = "button";
   soundBtn.hidden = true;
-  soundBtn.innerHTML = `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#volume"/></svg>Tap to turn on sound`;
+  soundBtn.innerHTML = `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#volume"/></svg>Tap to turn on sound`;
   soundBtn.onclick = () => {
     audio.querySelectorAll("audio").forEach((a) => a.play().catch(() => {}));
     container.querySelectorAll("video").forEach((v) => v.play().catch(() => {}));
@@ -49,7 +49,7 @@ window.SparkStage = function (container, opts) {
     return e;
   }
 
-  const ICON = (name) => `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011600#${name}"/></svg>`;
+  const ICON = (name) => `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701011700#${name}"/></svg>`;
 
   function micOffIcon() {
     const i = el("span", "mic-off");
