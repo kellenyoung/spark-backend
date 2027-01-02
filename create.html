@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" />
-  <link rel="stylesheet" href="spark.css?v=202701021000" />
-  <script src="./ui.js?v=202701021000"></script>
-  <script src="./config.js?v=202701021000"></script>
+  <link rel="stylesheet" href="spark.css?v=202701020907" />
+  <script src="./ui.js?v=202701020907"></script>
+  <script src="./config.js?v=202701020907"></script>
   <script src="./supabase.js"></script>
-  <script src="./auth.js?v=202701021000"></script>
-  <script src="./invite.js?v=202701021000"></script>
+  <script src="./auth.js?v=202701020907"></script>
+  <script src="./invite.js?v=202701020907"></script>
 </head>
 <body>
 
@@ -105,12 +105,12 @@
         </fieldset>
 
         <p id="formError" class="form-error" role="alert"></p>
-        <button id="goLiveBtn" class="btn btn-primary btn-block btn-lg" type="submit">Continue to studio <span class="arrow"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#arrow-right"/></svg></span></button>
+        <button id="goLiveBtn" class="btn btn-primary btn-block btn-lg" type="submit">Continue to studio <span class="arrow"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701020907#arrow-right"/></svg></span></button>
       </form>
 
       <!-- After scheduling: the invite, ready to send -->
       <div id="scheduled" class="scheduled" hidden>
-        <div class="icon-circle"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#check-circle"/></svg></div>
+        <div class="icon-circle"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701020907#check-circle"/></svg></div>
         <h2 class="card-title">Class scheduled</h2>
         <p class="muted" id="schedWhen"></p>
         <div class="field">
@@ -128,7 +128,7 @@
           <textarea id="schedMsg" class="textarea" readonly rows="6"></textarea>
         </div>
         <div class="going">
-          <p class="going-head"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#users"/></svg><span id="goingCount">Who's going</span></p>
+          <p class="going-head"><svg class="i" aria-hidden="true"><use href="icons.svg?v=202701020907#users"/></svg><span id="goingCount">Who's going</span></p>
           <p id="goingNames" class="muted"></p>
         </div>
         <div class="cal-row">
@@ -147,7 +147,7 @@
         <div class="class-body">
           <h3 class="class-title" id="pvTitle">Your class name</h3>
           <p class="class-meta" id="pvTeacher"></p>
-          <span class="class-cta">Join now <svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#arrow-right"/></svg></span>
+          <span class="class-cta">Join now <svg class="i" aria-hidden="true"><use href="icons.svg?v=202701020907#arrow-right"/></svg></span>
         </div>
       </div>
       <ul class="checklist" style="margin-top:24px;">
@@ -328,7 +328,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const going = document.createElement("button");
     going.type = "button";
     going.className = "up-going" + (count ? "" : " none");
-    going.innerHTML = `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701021000#users"/></svg><span></span>`;
+    going.innerHTML = `<svg class="i" aria-hidden="true"><use href="icons.svg?v=202701020907#users"/></svg><span></span>`;
     going.querySelector("span").textContent = count ? `${count} going` : "No RSVPs yet";
     going.title = count ? (rsvps[c.id] || []).map((r) => r.name).join(", ") : "";
     going.onclick = () => showScheduled(c);
@@ -340,6 +340,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const form = document.getElementById("createForm");
   const titleInput = document.getElementById("title");
   const descInput = document.getElementById("desc");
+  // Don't refresh to a newer version of this page while an invite is showing.
+  window.sparkCanRefresh = () => document.getElementById("scheduled").hidden;
   const descCount = document.getElementById("descCount");
   const upload = document.getElementById("classImageUpload");
   const dropzone = document.getElementById("dropzone");
